@@ -105,11 +105,7 @@ const KPS = [
     summary: '认识米、分米、厘米、毫米，会换算。',
     formulas: [
       { f: '1米 = 10分米 = 100厘米', n: '米是长度的“大单位”。',
-        demo: { type: 'bar', rows: [
-          { label: '1米', len: 100, unit: '厘米', max: 100, cls: 'b1', note: '1 米 = 100 厘米：米尺上正好 100 个 1 厘米。' },
-          { label: '1米', len: 10, unit: '分米', max: 100, cls: 'b2' },
-          { label: '1分米', len: 10, unit: '厘米', max: 100, cls: 'b3' }
-        ] } },
+        demo: { type: 'ruler' } },
       { f: '1分米 = 10厘米', n: '一拃大约是 1 分米。' },
       { f: '1厘米 = 10毫米', n: '指甲盖宽大约 1 厘米。' }
     ],

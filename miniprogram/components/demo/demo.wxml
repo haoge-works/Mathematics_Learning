@@ -66,6 +66,22 @@
     <view class="cap">{{d.rows[0].note}}</view>
   </view>
 
+  <!-- 直尺：1米 = 100厘米 -->
+  <view wx:if="{{d.type === 'ruler'}}" class="blk">
+    <view class="ruler">
+      <view
+        wx:for="{{d.cms}}" wx:key="i"
+        class="ru-cm {{item.dm ? 'ru-dm' : ''}} {{item.seg ? 'ru-seg' : ''}}">
+        <text wx:if="{{item.dm && item.i > 0}}" class="ru-num">{{item.i / 10}}</text>
+      </view>
+    </view>
+    <view class="ruler-axis">
+      <text class="ax-l">0分米</text>
+      <text class="ax-r">10分米（= 1米）</text>
+    </view>
+    <view class="cap">1 大格（红标） = 1 分米 = 10 小格（1 厘米）；数一数：1 米 = 10 分米 = 100 厘米</view>
+  </view>
+
   <!-- 人民币：1元 = 10角 -->
   <view wx:if="{{d.type === 'coins'}}" class="blk">
     <view class="coins-row">

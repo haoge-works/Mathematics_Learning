@@ -165,6 +165,13 @@ Component({
             : '先比' + d.focus + '：' + d.fa + ' ' + d.symbol + ' ' + d.fb + '，所以 ' + d.a + ' ' + d.symbol + ' ' + d.b;
           break;
         }
+        case 'ruler': {
+          d.cms = [];
+          for (i = 0; i <= 100; i++) {
+            d.cms.push({ i: i, dm: i % 10 === 0, seg: Math.floor(i / 10) % 2 === 1 });
+          }
+          break;
+        }
         case 'cylcone':
           break;
         case 'meet':
