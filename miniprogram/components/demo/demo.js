@@ -172,6 +172,23 @@ Component({
           }
           break;
         }
+        case 'mixstep': {
+          // 公交车上下客：从左往右依次算
+          d.busStart = s.start;
+          d.up = s.up; d.down = s.down;
+          d.mid = s.start + s.up;
+          d.end = s.start + s.up - s.down;
+          d.expr = s.start + ' + ' + s.up + ' − ' + s.down;
+          break;
+        }
+        case 'parenstep': {
+          // 括号优先：a − (b − c)
+          d.outer = s.a;
+          d.pb = s.b; d.pc = s.c;
+          d.pin = s.b - s.c;
+          d.final = s.a - (s.b - s.c);
+          break;
+        }
         case 'vstep': {
           var vop = s.op || '+', VA = s.a, VB = s.b;
           var va10 = Math.floor(VA / 10), va1 = VA % 10, vb10 = Math.floor(VB / 10), vb1 = VB % 10;

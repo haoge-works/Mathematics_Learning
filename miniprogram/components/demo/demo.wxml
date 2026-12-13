@@ -312,4 +312,49 @@
     </view>
     <view class="cap">相向而行：总路程 = 速度和 × 时间</view>
   </view>
+
+  <!-- 加减混合：公交车上客 -->
+  <view wx:if="{{d.type === 'mixstep'}}" class="blk">
+    <view class="bus-lane">
+      <view class="bus-stop">
+        <view class="bs-num">{{d.busStart}}</view>
+        <view class="bs-cap">🚏 出发</view>
+      </view>
+      <view class="bus-arrow">→</view>
+      <view class="bus-stop">
+        <view class="bs-up">↑ 上 {{d.up}} 人</view>
+        <view class="bs-num bs-mid">{{d.mid}}</view>
+        <view class="bs-cap">车上现在 {{d.busStart}} + {{d.up}} = {{d.mid}} 人</view>
+      </view>
+      <view class="bus-arrow">→</view>
+      <view class="bus-stop">
+        <view class="bs-down">↓ 下 {{d.down}} 人</view>
+        <view class="bs-num bs-end">{{d.end}}</view>
+        <view class="bs-cap">最后 {{d.mid}} − {{d.down}} = {{d.end}} 人</view>
+      </view>
+    </view>
+    <view class="sum-t">{{d.expr}} = {{d.mid}} − {{d.down}} = {{d.end}}</view>
+    <view class="cap">像坐公交车一样，从左往右一站一站算</view>
+  </view>
+
+  <!-- 括号优先 -->
+  <view wx:if="{{d.type === 'parenstep'}}" class="blk">
+    <view class="paren-expr">
+      <text class="pe-num">{{d.outer}}</text>
+      <text class="pe-op">−</text>
+      <text class="pe-lp">(</text>
+      <text class="pe-pin">{{d.pb}} − {{d.pc}}</text>
+      <text class="pe-rp">)</text>
+    </view>
+    <view class="arrow">⬇ 先算括号里的</view>
+    <view class="paren-mid">
+      <text class="pe-num">{{d.outer}}</text>
+      <text class="pe-op">−</text>
+      <text class="pe-box">{{d.pin}}</text>
+    </view>
+    <view class="paren-note">括号里：{{d.pb}} − {{d.pc}} = {{d.pin}}</view>
+    <view class="arrow">⬇ 再算剩下的</view>
+    <view class="sum-t">{{d.outer}} − {{d.pin}} = {{d.final}}</view>
+    <view class="cap">有括号，括号里最优先；先把括号算成一个数</view>
+  </view>
 </view>
