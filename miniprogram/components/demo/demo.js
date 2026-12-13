@@ -56,9 +56,10 @@ Component({
           break;
         case 'clock': {
           var HH = s.h, MM = s.m || 0, SS = (s.s === undefined ? 30 : s.s);
-          d.hDeg = HH * 30 + MM * 0.5;
-          d.mDeg = MM * 6;
-          d.sDeg = SS * 6;
+          // CSS 中指针元素默认指向 3 点方向（水平向右），需减 90° 才能以 12 点为 0°
+          d.hDeg = HH * 30 + MM * 0.5 - 90;
+          d.mDeg = MM * 6 - 90;
+          d.sDeg = SS * 6 - 90;
           d.cap = s.cap || (HH + ' 时 ' + MM + ' 分');
           d.nums = [];
           for (i = 1; i <= 12; i++) {
