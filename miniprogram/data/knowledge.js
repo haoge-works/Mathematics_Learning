@@ -183,7 +183,7 @@ const KPS = [
       { f: '分数：分子/分母', n: '分母表示平均分成几份，分子表示取了几份。',
         demo: { type: 'slices', parts: [[3, 4]] } },
       { f: '同分母加减：分母不变，分子相加减', n: '份数一样大，只数取了几份。',
-        demo: { type: 'slices', op: '+', parts: [[2, 7], [3, 7]], result: '5/7', resultGs: 'background:conic-gradient(#ffd54f 0deg 257deg,#ffffff 257deg 360deg);' } }
+        demo: { type: 'slices', op: '+', parts: [[2, 7], [3, 7]], result: '5/7' } }
     ],
     example: { q: '计算 2/7 + 3/7', steps: ['分母 7 不变', '2 + 3 = 5'], a: '2/7 + 3/7 = 5/7' },
     tip: '分母相同，就是每份一样大，直接把分子加起来。'
@@ -316,7 +316,7 @@ const KPS = [
     summary: '理解分数单位，会通分、约分，会算异分母分数加减。',
     formulas: [
       { f: '异分母加减 → 先通分', n: '用最小公倍数作公分母。',
-        demo: { type: 'slices', op: '=', parts: [[1, 2], [3, 6]], result: '3/6', resultGs: 'background:conic-gradient(#ffd54f 0deg 180deg,#ffffff 180deg 360deg);' } },
+        demo: { type: 'slices', op: '=', parts: [[1, 2], [3, 6]], result: '3/6' } },
       { f: '约分：分子分母同除最大公因数', n: '算完要化成最简分数。' }
     ],
     example: { q: '计算 1/2 + 1/3', steps: ['通分：3/6 + 2/6', '分子相加：5/6'], a: '1/2 + 1/3 = 5/6' },

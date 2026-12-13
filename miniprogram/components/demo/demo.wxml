@@ -135,22 +135,35 @@
     <view class="sum-t">{{d.groups * d.each}} ÷ {{d.groups}} = {{d.each}}</view>
   </view>
 
-  <!-- 分数圆盘 -->
+  <!-- 分数圆盘+分数条 -->
   <view wx:if="{{d.type === 'slices'}}" class="blk">
+    <!-- 分数条：每条平均分成若干格 -->
+    <view class="fbar-group">
+      <view class="fbar-item" wx:for="{{d.bars}}" wx:key="index">
+        <view class="fbar">
+          <view class="fbar-cell {{c ? 'fbar-on' : ''}}" wx:for="{{item.cells}}" wx:key="index" wx:for-item="c"></view>
+        </view>
+        <view class="fbar-lab">{{item.n}}/{{item.dd}}：分成 {{item.dd}} 份，取 {{item.n}} 份</view>
+      </view>
+    </view>
+    <view class="arrow" wx:if="{{d.result}}">⬇</view>
+    <view class="sum-t" wx:if="{{d.result}}">{{d.result}}</view>
+    <!-- 分块扇形：每份一块，数得清 -->
     <view class="frac-row">
       <view class="frac-item" wx:for="{{d.fracs}}" wx:key="index">
-        <view class="pie" style="{{item.gs}}"></view>
+        <view class="pie-block">
+          <view
+            wx:for="{{item.seg}}" wx:key="rot" wx:for-item="sg"
+            class="pie-slice {{sg.on ? 'ps-on' : ''}}"
+            style="transform:rotate({{sg.rot}}deg)"></view>
+        </view>
         <view class="frac-lab">{{item.n}}/{{item.dd}}</view>
       </view>
       <text class="plus" wx:if="{{d.op === '+'}}">＋</text>
       <text class="plus" wx:if="{{d.op === '-'}}">−</text>
       <text class="plus" wx:if="{{d.op === '='}}">=</text>
-      <view class="frac-item" wx:if="{{d.result}}">
-        <view class="pie" style="{{d.resultGs}}"></view>
-        <view class="frac-lab">{{d.result}}</view>
-      </view>
     </view>
-    <view class="cap">分母相同 → 每份一样大 → 分子直接加减</view>
+    <view class="cap">每份一样大 → 数一数：分母是分成的份数，分子是涂色的份数</view>
   </view>
 
   <!-- 竖式对齐（小数点对齐） -->

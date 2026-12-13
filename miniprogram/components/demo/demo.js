@@ -85,13 +85,34 @@ Component({
           d.all = seq(s.total); d.buckets = [];
           for (i = 0; i < s.groups; i++) d.buckets.push(seq(d.each));
           break;
-        case 'slices':
+        case 'slices': {
           d.op = s.op || '+';
+          // 分数条：每条平均分成 d 格，涂 n 格，格间有缝，数得清
+          d.bars = [];
+          // 分块扇形：每份一块（间隙分隔）
           d.fracs = [];
+          var sk, kn, kd, seg, cells;
           for (i = 0; i < s.parts.length; i++) {
-            d.fracs.push({ n: s.parts[i][0], dd: s.parts[i][1], gs: gradStyle(s.parts[i][0], s.parts[i][1]) });
+            kn = s.parts[i][0]; kd = s.parts[i][1];
+            seg = [];
+            for (sk = 0; sk < kd; sk++) seg.push({ on: sk < kn, rot: Math.round(sk * 360 / kd) });
+            d.fracs.push({ n: kn, dd: kd, seg: seg });
+            cells = [];
+            for (sk = 0; sk < kd; sk++) cells.push(sk < kn);
+            d.bars.push({ n: kn, dd: kd, cells: cells });
+          }
+          if (s.result) {
+            var rn = Number(s.result.split('/')[0]), rd = Number(s.result.split('/')[1]);
+            seg = [];
+            for (sk = 0; sk < rd; sk++) seg.push({ on: sk < rn, rot: Math.round(sk * 360 / rd) });
+            d.result = s.result;
+            d.fracs.push({ n: rn, dd: rd, seg: seg });
+            cells = [];
+            for (sk = 0; sk < rd; sk++) cells.push(sk < rn);
+            d.bars.push({ n: rn, dd: rd, cells: cells });
           }
           break;
+        }
         case 'columns':
           d.rows = this.alignCols(s.a, s.b);
           break;
