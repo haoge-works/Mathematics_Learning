@@ -189,6 +189,68 @@ Component({
           d.final = s.a - (s.b - s.c);
           break;
         }
+        case 'divstep': {
+          // 长除法竖式分步：a ÷ b（b 为一位数）
+          var dividend = s.a, divisor = s.b;
+          var ddigs = String(dividend).split('').map(Number);
+          var N = ddigs.length;
+          var dnames = ['个', '十', '百', '千'];
+          d.divisor = divisor;
+          d.digits = [];
+          for (i = 0; i < N; i++) d.digits.push({ ch: ddigs[i] });
+          var qRow = [], drows = [], dsteps = [];
+          for (i = 0; i < N; i++) qRow.push({ ch: '' });
+          var cur = 0, started = false, finalRem = 0, rem = 0;
+          for (i = 0; i < N; i++) {
+            if (!started) {
+              cur = cur * 10 + ddigs[i];
+              if (cur < divisor) {
+                dsteps.push('第 ' + (dsteps.length + 1) + ' 步 · ' + dnames[N - 1 - i] + '位的 ' + ddigs[i] + ' 比除数 ' + divisor + ' 小，不够除，和下一位合起来看');
+                continue;
+              }
+              started = true;
+            } else {
+              cur = rem * 10 + ddigs[i]; // 落下一位：余数×10 + 新数字
+            }
+            var q = Math.floor(cur / divisor);
+            var prod = q * divisor;
+            rem = cur - prod;
+            finalRem = rem;
+            qRow[i] = { ch: String(q) };
+            var stepTxt = '第 ' + (dsteps.length + 1) + ' 步 · ' + cur + ' ÷ ' + divisor + ' = ' + q + ' 余 ' + rem + '，商 ' + q + ' 写在' + dnames[N - 1 - i] + '位上';
+            var cells = [];
+            for (var j = 0; j < N; j++) cells.push({ ch: '' });
+            var prodD = String(prod).split('');
+            for (j = 0; j < prodD.length; j++) cells[i - prodD.length + 1 + j] = { ch: prodD[j] };
+            drows.push({ cells: cells, type: 'prod' });
+            var rcells = [];
+            for (j = 0; j < N; j++) rcells.push({ ch: '' });
+            if (rem > 0) {
+              var remD = String(rem).split('');
+              for (j = 0; j < remD.length; j++) rcells[i - remD.length + 1 + j] = { ch: remD[j] };
+            }
+            if (i < N - 1 && (rem > 0 || rem === 0)) {
+              rcells[i + 1] = { ch: ddigs[i + 1], mark: 'down' };
+              if (rem > 0) stepTxt += '；落下 ' + ddigs[i + 1] + '，与余数 ' + rem + ' 合成 ' + (rem * 10 + ddigs[i + 1]);
+              else stepTxt += '；落下 ' + ddigs[i + 1] + ' 继续除';
+              drows.push({ cells: rcells, type: 'rem' });
+            } else if (i === N - 1) {
+              if (rem > 0) {
+                rcells[i] = { ch: String(rem) };
+                drows.push({ cells: rcells, type: 'rem' });
+                stepTxt += '；余数 ' + rem + ' 比除数 ' + divisor + ' 小 ✓';
+              } else {
+                stepTxt += '；正好除完，没有余数！';
+              }
+            }
+            dsteps.push(stepTxt);
+          }
+          d.qRow = qRow;
+          d.rows = drows;
+          d.steps = dsteps;
+          d.ans = dividend + ' ÷ ' + divisor + ' = ' + Math.floor(dividend / divisor) + (finalRem > 0 ? ' 余 ' + finalRem : '');
+          break;
+        }
         case 'vstep': {
           var vop = s.op || '+', VA = s.a, VB = s.b;
           var va10 = Math.floor(VA / 10), va1 = VA % 10, vb10 = Math.floor(VB / 10), vb1 = VB % 10;

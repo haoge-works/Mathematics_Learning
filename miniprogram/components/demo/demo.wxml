@@ -164,6 +164,32 @@
     </view>
   </view>
 
+  <!-- 长除法竖式分步 -->
+  <view wx:if="{{d.type === 'divstep'}}" class="blk">
+    <view class="vcol">
+      <view class="vrow vs-head">
+        <view class="vcell v-hcell" wx:for="{{d.digits}}" wx:key="index">十位/个位</view>
+      </view>
+      <view class="qrow">
+        <view class="dcell q-c {{item.ch ? 'q-on' : ''}}" wx:for="{{d.qRow}}" wx:key="index">{{item.ch}}</view>
+      </view>
+      <view class="divline-row">
+        <view class="div-bracket">{{d.divisor}} )</view>
+        <view class="dcell d-digit" wx:for="{{d.digits}}" wx:key="index">{{item.ch}}</view>
+      </view>
+      <view class="divwork" wx:for="{{d.rows}}" wx:key="index" wx:for-item="rw">
+        <view class="drow {{rw.type === 'rem' ? 'drow-rem' : ''}}">
+          <view class="dcell {{c.mark === 'down' ? 'd-down' : ''}}" wx:for="{{rw.cells}}" wx:key="index">{{item.ch}}</view>
+        </view>
+      </view>
+      <view class="divline-bottom"></view>
+    </view>
+    <view class="vs-steps">
+      <view class="vs-step" wx:for="{{d.steps}}" wx:key="*this">{{item}}</view>
+    </view>
+    <view class="sum-t">{{d.ans}}</view>
+  </view>
+
   <!-- 竖式分步（100以内加减法 / 多位数乘一位数） -->
   <view wx:if="{{d.type === 'vstep'}}" class="blk">
     <view class="vcol">

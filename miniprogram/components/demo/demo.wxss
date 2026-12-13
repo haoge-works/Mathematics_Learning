@@ -247,6 +247,45 @@
   margin: 8rpx 0;
 }
 
+/* 长除法竖式 */
+.qrow { display: flex; justify-content: flex-end; }
+.q-c {
+  width: 44rpx; height: 50rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx; font-weight: 700;
+  color: #0f8f68;
+}
+.q-on { background: #e5f8f0; border-radius: 8rpx; }
+.divline-row {
+  display: flex;
+  align-items: center;
+  border-top: 4rpx solid #2b3a67;
+  border-bottom: 4rpx solid #2b3a67;
+  padding: 6rpx 0;
+}
+.div-bracket {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #4f7cf0;
+  margin-right: 8rpx;
+}
+.dcell {
+  width: 44rpx; height: 48rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx; color: #223; font-weight: 600;
+}
+.d-digit { color: #2b3a67; }
+.divwork { display: flex; justify-content: flex-end; }
+.drow { display: flex; }
+.drow-rem .dcell { color: #4f7cf0; }
+.d-down {
+  color: #e08f2d !important;
+  background: #fff3dd;
+  border-radius: 8rpx;
+}
+.divline-bottom { border-top: 4rpx solid #2b3a67; margin: 4rpx 0; }
+.v-hcell { white-space: nowrap; }
+
 /* 天平 */
 .balance-row { display: flex; align-items: center; justify-content: center; margin-top: 10rpx; }
 .pan {
