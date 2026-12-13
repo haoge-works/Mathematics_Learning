@@ -172,6 +172,38 @@ Component({
           }
           break;
         }
+        case 'vstep': {
+          var vop = s.op || '+', VA = s.a, VB = s.b;
+          var va10 = Math.floor(VA / 10), va1 = VA % 10, vb10 = Math.floor(VB / 10), vb1 = VB % 10;
+          d.op = vop;
+          d.head = [{ ch: '百' }, { ch: '十' }, { ch: '个' }];
+          d.steps = [];
+          if (vop === '+') {
+            var vu = va1 + vb1, vcarry = vu >= 10, vu1 = vu % 10, vt10 = va10 + vb10 + (vcarry ? 1 : 0);
+            d.carry = [{ ch: '' }, { ch: vcarry ? '1' : '' }, { ch: '' }];
+            d.aRow = [{ ch: '' }, { ch: va10 }, { ch: va1 }];
+            d.bRow = [{ ch: '' }, { ch: vb10 }, { ch: vb1 }];
+            d.res = [{ ch: vt10 >= 10 ? '1' : '' }, { ch: vt10 % 10 }, { ch: vu1 }];
+            d.steps.push('第 1 步 · 个位：' + va1 + ' + ' + vb1 + ' = ' + vu + (vcarry ? '，满十了！写 ' + vu1 + ' 向十位进 1' : ''));
+            d.steps.push('第 2 步 · 十位：' + va10 + ' + ' + vb10 + (vcarry ? ' + 1（进上来的）' : '') + ' = ' + vt10);
+            d.ans = VA + ' + ' + VB + ' = ' + (VA + VB);
+          } else {
+            var vborrow = va1 < vb1, vea1 = vborrow ? va1 + 10 : va1, vea10 = vborrow ? va10 - 1 : va10;
+            d.carry = [{ ch: '' }, { ch: vborrow ? String(vea10) : '' }, { ch: vborrow ? String(vea1) : '' }];
+            d.aRow = [{ ch: '' }, { ch: va10 }, { ch: va1 }];
+            d.bRow = [{ ch: '' }, { ch: vb10 }, { ch: vb1 }];
+            d.res = [{ ch: '' }, { ch: vea10 - vb10 }, { ch: vea1 - vb1 }];
+            if (vborrow) {
+              d.steps.push('第 1 步 · 个位：' + va1 + ' − ' + vb1 + ' 不够减！向十位借 1 当 10 → ' + vea1 + ' − ' + vb1 + ' = ' + (vea1 - vb1));
+              d.steps.push('第 2 步 · 十位：' + va10 + ' 被借走 1 剩 ' + vea10 + ' → ' + vea10 + ' − ' + vb10 + ' = ' + (vea10 - vb10));
+            } else {
+              d.steps.push('第 1 步 · 个位：' + va1 + ' − ' + vb1 + ' = ' + (va1 - vb1));
+              d.steps.push('第 2 步 · 十位：' + va10 + ' − ' + vb10 + ' = ' + (va10 - vb10));
+            }
+            d.ans = VA + ' − ' + VB + ' = ' + (VA - VB);
+          }
+          break;
+        }
         case 'cylcone':
           break;
         case 'meet':

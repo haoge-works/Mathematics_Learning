@@ -164,6 +164,33 @@
     </view>
   </view>
 
+  <!-- 竖式分步（100以内加减法） -->
+  <view wx:if="{{d.type === 'vstep'}}" class="blk">
+    <view class="vcol">
+      <view class="vrow vs-head">
+        <view class="vcell v-hcell" wx:for="{{d.head}}" wx:key="index">{{item.ch}}</view>
+      </view>
+      <view class="vrow vs-carry">
+        <view class="vcell vs-c {{item.ch ? 'vs-c-on' : ''}}" wx:for="{{d.carry}}" wx:key="index">{{item.ch}}</view>
+      </view>
+      <view class="vrow">
+        <view class="vcell" wx:for="{{d.aRow}}" wx:key="index">{{item.ch}}</view>
+      </view>
+      <view class="vrow">
+        <view class="vcell vs-op">{{d.op}}</view>
+        <view class="vcell" wx:for="{{[d.bRow[1], d.bRow[2]]}}" wx:key="index">{{item.ch}}</view>
+      </view>
+      <view class="vline"></view>
+      <view class="vrow vs-res">
+        <view class="vcell" wx:for="{{d.res}}" wx:key="index">{{item.ch}}</view>
+      </view>
+    </view>
+    <view class="vs-steps">
+      <view class="vs-step" wx:for="{{d.steps}}" wx:key="*this">{{item}}</view>
+    </view>
+    <view class="sum-t">{{d.ans}}</view>
+  </view>
+
   <!-- 天平（方程） -->
   <view wx:if="{{d.type === 'balance'}}" class="blk">
     <view class="balance-row">

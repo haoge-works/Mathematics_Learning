@@ -222,6 +222,31 @@
 .vline { border-top: 3rpx solid #2b3a67; margin: 4rpx 0; }
 .v-note { font-size: 22rpx; color: #889; text-align: right; margin-top: 8rpx; }
 
+/* 竖式分步 */
+.vs-head .vcell {
+  height: 36rpx; font-size: 22rpx;
+  color: #99a; font-weight: 400;
+  border-bottom: 2rpx dashed #dbe4f8;
+}
+.vs-carry .vcell { height: 34rpx; }
+.vs-c {
+  color: #e08f2d;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+.vs-c-on { background: #fff3dd; border-radius: 8rpx 8rpx 0 0; }
+.vs-op { color: #4f7cf0; font-weight: 700; }
+.vs-res .vcell { color: #0f8f68; font-weight: 700; }
+.vs-steps { margin-top: 18rpx; text-align: left; }
+.vs-step {
+  font-size: 25rpx;
+  color: #556;
+  line-height: 1.7;
+  padding-left: 16rpx;
+  border-left: 5rpx solid #dbe4f8;
+  margin: 8rpx 0;
+}
+
 /* 天平 */
 .balance-row { display: flex; align-items: center; justify-content: center; margin-top: 10rpx; }
 .pan {
