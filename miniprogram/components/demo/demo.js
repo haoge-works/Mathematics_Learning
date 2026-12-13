@@ -100,7 +100,7 @@ Component({
               stops.push((sk < kn ? '#ffd54f' : '#ffffff') + ' ' + Math.round(from) + 'deg ' + Math.round(to) + 'deg');
               seg.push({
                 on: sk < kn,
-                rot: Math.round(from) + 90, // CSS rotate 以 3 点方向为 0°，conic-gradient 以 12 点为 0°，+90 对齐
+                rot: Math.round(from) - 90, // CSS rotate 以 3 点方向为 0°，conic-gradient 以 12 点为 0°：需 −90（同钟表指针）
                 mx: Math.round(120 + 62 * Math.sin(mid * Math.PI / 180)),
                 my: Math.round(120 - 62 * Math.cos(mid * Math.PI / 180)),
                 idx: sk + 1
@@ -119,7 +119,7 @@ Component({
               stops.push((sk < rn ? '#ffd54f' : '#ffffff') + ' ' + Math.round(rfrom) + 'deg ' + Math.round(rto) + 'deg');
               seg.push({
                 on: sk < rn,
-                rot: Math.round(rfrom) + 90, // +90 对齐 conic-gradient 基准
+                rot: Math.round(rfrom) - 90, // −90 对齐 conic-gradient 基准（同钟表指针）
                 mx: Math.round(120 + 62 * Math.sin(rmid * Math.PI / 180)),
                 my: Math.round(120 - 62 * Math.cos(rmid * Math.PI / 180)),
                 idx: sk + 1
