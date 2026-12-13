@@ -78,11 +78,24 @@
   <!-- 钟表 -->
   <view wx:if="{{d.type === 'clock'}}" class="blk">
     <view class="clockface">
+      <!-- 60 个小刻度 -->
+      <view class="tick m" wx:for="{{d.ticksM}}" wx:key="*this" style="transform:rotate({{item}}deg)"></view>
+      <!-- 12 个粗刻度 -->
+      <view class="tick h" wx:for="{{d.ticksH}}" wx:key="*this" style="transform:rotate({{item}}deg)"></view>
+      <!-- 数字 1-12 -->
+      <view class="cnum" wx:for="{{d.nums}}" wx:key="n" style="left:{{item.x}}rpx;top:{{item.y}}rpx">{{item.n}}</view>
+      <!-- 时针 分针 秒针 -->
       <view class="hand hh" style="transform:rotate({{d.hDeg}}deg)"></view>
       <view class="hand mm" style="transform:rotate({{d.mDeg}}deg)"></view>
+      <view class="hand ss" style="transform:rotate({{d.sDeg}}deg)"></view>
       <view class="center-dot"></view>
     </view>
-    <view class="cap">{{d.cap}}：分针走一圈 60 小格 = 60 分钟</view>
+    <view class="clock-legend">
+      <text class="lg lg-h">— 时针（短粗）</text>
+      <text class="lg lg-m">— 分针（长细）</text>
+      <text class="lg lg-s">— 秒针（红细）</text>
+    </view>
+    <view class="cap">{{d.cap}}：分针走一圈 60 小格 = 60 分钟；秒针走一圈 = 60 秒 = 1 分</view>
   </view>
 
   <!-- 乘法阵列 -->
@@ -202,6 +215,34 @@
       <view class="g-cell {{item.on ? 'g-on' : ''}}" wx:for="{{d.cells}}" wx:key="index"></view>
     </view>
     <view class="sum-t">涂色 {{d.p}} 格 = {{d.p}}/100 = {{d.p}}%</view>
+  </view>
+
+  <!-- 比大小：小棒对比 -->
+  <view wx:if="{{d.type === 'compare'}}" class="blk">
+    <view class="cmp-row">
+      <view class="cmp-side {{d.win === 'b' ? 'cmp-lose' : ''}}">
+        <view class="cmp-num {{d.win === 'a' ? 'cmp-win' : ''}}">{{d.a}}</view>
+        <view class="cmp-rods">
+          <view class="rod" wx:for="{{d.rodsA}}" wx:key="*this"><view class="rod-knot" wx:for="{{10}}" wx:key="*this" wx:for-item="k"></view></view>
+        </view>
+        <view class="cmp-loose">
+          <text class="em dot" wx:for="{{d.dotsA}}" wx:key="*this">🔵</text>
+        </view>
+        <view class="cmp-cap">{{d.rodsA.length}} 捆 + {{d.dotsA.length}} 根</view>
+      </view>
+      <view class="cmp-symbol">{{d.symbol}}</view>
+      <view class="cmp-side {{d.win === 'a' ? 'cmp-lose' : ''}}">
+        <view class="cmp-num {{d.win === 'b' ? 'cmp-win' : ''}}">{{d.b}}</view>
+        <view class="cmp-rods">
+          <view class="rod" wx:for="{{d.rodsB}}" wx:key="*this"><view class="rod-knot" wx:for="{{10}}" wx:key="*this" wx:for-item="k"></view></view>
+        </view>
+        <view class="cmp-loose">
+          <text class="em dot" wx:for="{{d.dotsB}}" wx:key="*this">🔵</text>
+        </view>
+        <view class="cmp-cap">{{d.rodsB.length}} 捆 + {{d.dotsB.length}} 根</view>
+      </view>
+    </view>
+    <view class="cap">{{d.note}}</view>
   </view>
 
   <!-- 圆柱圆锥 -->

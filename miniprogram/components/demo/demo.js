@@ -54,11 +54,27 @@ Component({
         case 'coins':
           d.coins = seq(s.jiao || 10);
           break;
-        case 'clock':
-          d.hDeg = s.h * 30 + (s.m || 0) * 0.5;
-          d.mDeg = (s.m || 0) * 6;
-          d.cap = s.cap || (s.h + ' 时 ' + (s.m || 0) + ' 分');
+        case 'clock': {
+          var HH = s.h, MM = s.m || 0, SS = (s.s === undefined ? 30 : s.s);
+          d.hDeg = HH * 30 + MM * 0.5;
+          d.mDeg = MM * 6;
+          d.sDeg = SS * 6;
+          d.cap = s.cap || (HH + ' 时 ' + MM + ' 分');
+          d.nums = [];
+          for (i = 1; i <= 12; i++) {
+            var ang = i * 30 * Math.PI / 180;
+            d.nums.push({
+              n: i,
+              x: Math.round(200 + 148 * Math.sin(ang)),
+              y: Math.round(200 - 148 * Math.cos(ang))
+            });
+          }
+          d.ticksH = [];
+          for (i = 0; i < 12; i++) d.ticksH.push(i * 30);
+          d.ticksM = [];
+          for (i = 0; i < 60; i++) { if (i % 5 !== 0) d.ticksM.push(i * 6); }
           break;
+        }
         case 'array':
           d.e = s.emoji; d.cols = s.cols; d.rows = s.rows; d.total = s.rows * s.cols;
           d.cells = seq(s.rows * s.cols);
@@ -125,6 +141,27 @@ Component({
           d.cells = [];
           for (i = 0; i < 100; i++) d.cells.push({ on: i < s.p });
           d.p = s.p;
+          break;
+        }
+        case 'compare': {
+          var ta = Math.floor(s.a / 10), oa = s.a % 10;
+          var tb = Math.floor(s.b / 10), ob = s.b % 10;
+          d.a = s.a; d.b = s.b;
+          d.rodsA = seq(ta); d.dotsA = seq(oa);
+          d.rodsB = seq(tb); d.dotsB = seq(ob);
+          d.symbol = s.a > s.b ? '>' : (s.a < s.b ? '<' : '=');
+          if (ta !== tb) {
+            d.win = ta > tb ? 'a' : 'b';
+            d.focus = '十位'; d.fa = ta; d.fb = tb;
+          } else if (oa !== ob) {
+            d.win = oa > ob ? 'a' : 'b';
+            d.focus = '个位'; d.fa = oa; d.fb = ob;
+          } else {
+            d.win = 'eq'; d.focus = '';
+          }
+          d.note = d.win === 'eq'
+            ? s.a + ' 和 ' + s.b + ' 一样大'
+            : '先比' + d.focus + '：' + d.fa + ' ' + d.symbol + ' ' + d.fb + '，所以 ' + d.a + ' ' + d.symbol + ' ' + d.b;
           break;
         }
         case 'cylcone':
