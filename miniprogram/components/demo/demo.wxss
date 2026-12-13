@@ -1,0 +1,224 @@
+.demo {
+  background: #f8faff;
+  border: 2rpx dashed #c9d6f5;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-top: 16rpx;
+}
+.blk { text-align: center; }
+.cap {
+  font-size: 24rpx;
+  color: #667;
+  margin: 14rpx auto 6rpx;
+  line-height: 1.6;
+}
+.sum-t {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2b3a67;
+  margin-top: 10rpx;
+}
+.arrow { font-size: 26rpx; color: #4f7cf0; margin: 12rpx 0; }
+.plus { font-size: 40rpx; color: #4f7cf0; font-weight: 700; margin: 0 12rpx; }
+.em { font-size: 40rpx; margin: 0 3rpx; }
+.em2 { opacity: 0.92; }
+.em-del { opacity: 0.4; }
+.em-taken { opacity: 0.35; text-decoration: line-through; }
+.items { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.big-items { margin: 10rpx 0; }
+.group-box { background: #fff; border-radius: 14rpx; padding: 16rpx; }
+.sum-box { margin-top: 8rpx; }
+
+/* 十格阵 */
+.tf-row { display: flex; align-items: center; justify-content: center; margin-top: 10rpx; }
+.tframe {
+  display: flex; flex-wrap: wrap;
+  width: 240rpx;
+  border: 3rpx solid #4f7cf0;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background: #fff;
+}
+.tf-cell {
+  width: 48rpx; height: 48rpx;
+  box-sizing: border-box;
+  border: 1rpx solid #dbe4f8;
+  display: flex; align-items: center; justify-content: center;
+}
+.tf-cell .em { font-size: 30rpx; margin: 0; }
+.cell-taken { background: #fde8e8; }
+.loose { margin-left: 16rpx; display: flex; flex-wrap: wrap; width: 150rpx; justify-content: center; }
+.loose .em { font-size: 30rpx; }
+.loose-t { font-size: 22rpx; color: #889; width: 100%; }
+
+/* 长度条 */
+.bar-row { display: flex; align-items: center; margin: 10rpx 0; }
+.bar-label { width: 90rpx; font-size: 24rpx; color: #556; text-align: right; margin-right: 12rpx; }
+.bar-wrap { flex: 1; background: #eef2fb; border-radius: 10rpx; height: 40rpx; display: flex; align-items: center; }
+.bar {
+  height: 40rpx; border-radius: 10rpx;
+  color: #fff; font-size: 22rpx;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 10rpx; box-sizing: border-box;
+  min-width: 60rpx;
+}
+.bar.b1 { background: #4f7cf0; }
+.bar.b2 { background: #1dd3a0; }
+.bar.b3 { background: #ff9f43; }
+
+/* 硬币 */
+.coins-row { margin: 10rpx 0; }
+.coins-row .em { font-size: 44rpx; }
+
+/* 钟表 */
+.clockface {
+  width: 200rpx; height: 200rpx;
+  border: 6rpx solid #2b3a67;
+  border-radius: 50%;
+  margin: 10rpx auto;
+  position: relative;
+  background: #fff;
+}
+.hand {
+  position: absolute; left: 50%; top: 50%;
+  transform-origin: 0 0;
+  border-radius: 6rpx;
+}
+.hh { width: 60rpx; height: 10rpx; background: #2b3a67; margin-top: -5rpx; }
+.mm { width: 84rpx; height: 6rpx; background: #f06292; margin-top: -3rpx; }
+.center-dot {
+  position: absolute; left: 50%; top: 50%;
+  width: 16rpx; height: 16rpx; margin: -8rpx 0 0 -8rpx;
+  background: #2b3a67; border-radius: 50%;
+}
+
+/* 阵列 */
+.arr-grid { display: flex; flex-wrap: wrap; margin: 10rpx auto; justify-content: center; }
+.arr-cell {
+  width: 64rpx; height: 64rpx;
+  box-sizing: border-box;
+  border: 1rpx dashed #c9d6f5;
+  display: flex; align-items: center; justify-content: center;
+}
+.arr-cell .em { font-size: 34rpx; margin: 0; }
+
+/* 平均分 */
+.share-row { display: flex; justify-content: center; margin-top: 10rpx; }
+.bucket { margin: 0 10rpx; }
+.bk-head { font-size: 30rpx; }
+.bk-items { min-height: 50rpx; }
+.bk-items .em { font-size: 30rpx; margin: 0 2rpx; }
+
+/* 分数圆盘 */
+.frac-row { display: flex; align-items: center; justify-content: center; }
+.frac-item { text-align: center; margin: 0 10rpx; }
+.pie { width: 120rpx; height: 120rpx; border-radius: 50%; border: 3rpx solid #b9c4e0; }
+.frac-lab { font-size: 28rpx; font-weight: 700; color: #2b3a67; margin-top: 8rpx; }
+
+/* 竖式 */
+.vcol { display: inline-block; background: #fff; border-radius: 12rpx; padding: 16rpx 20rpx; }
+.vrow { display: flex; justify-content: flex-end; }
+.vcell {
+  width: 44rpx; height: 56rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32rpx; color: #223; font-weight: 600;
+}
+.v-pt { color: #f06292; font-weight: 700; }
+.vline { border-top: 3rpx solid #2b3a67; margin: 4rpx 0; }
+.v-note { font-size: 22rpx; color: #889; text-align: right; margin-top: 8rpx; }
+
+/* 天平 */
+.balance-row { display: flex; align-items: center; justify-content: center; margin-top: 10rpx; }
+.pan {
+  min-width: 150rpx; padding: 18rpx 20rpx;
+  background: #fff; border: 3rpx solid #2b3a67;
+  border-radius: 0 0 20rpx 20rpx;
+  font-size: 28rpx; font-weight: 700; color: #223;
+}
+.beam { width: 40rpx; height: 6rpx; background: #2b3a67; }
+
+/* 面积格子 */
+.areabox {
+  display: flex; flex-wrap: wrap;
+  margin: 10rpx auto;
+  border: 3rpx solid #2b3a67;
+  background: #fff;
+}
+.acell {
+  width: 22px; height: 22px;
+  box-sizing: border-box;
+  border: 1rpx solid #dbe4f8;
+  background: #fff7dd;
+}
+
+/* 体积分层 */
+.layer-stack { display: flex; flex-direction: column-reverse; align-items: center; }
+.layer {
+  height: 22rpx;
+  display: flex;
+  border: 2rpx solid #b9c4e0;
+  background: #eef3fe;
+  margin-top: 4rpx;
+}
+.lcell { width: 15rpx; height: 100%; box-sizing: border-box; border-right: 1rpx solid #dbe4f8; }
+
+/* 分数乘网格 */
+.fg-grid { display: flex; flex-wrap: wrap; width: 320rpx; margin: 10rpx auto; border: 3rpx solid #2b3a67; }
+.fg-cell { width: 64rpx; height: 64rpx; box-sizing: border-box; border: 1rpx solid #dbe4f8; }
+.fg-both { background: #ffd54f; }
+.fg-r { background: #ffe9a8; }
+.fg-c { background: #d6e2fb; }
+.fg-n { background: #fff; }
+
+/* 比 */
+.ratio-row { display: flex; justify-content: center; align-items: center; margin: 8rpx 0; }
+.ratio-row .em { font-size: 36rpx; }
+
+/* 圆 */
+.circ-demo { display: flex; flex-direction: column; align-items: center; }
+.cc { border: 4rpx solid #4f7cf0; border-radius: 50%; position: relative; background: #f4f8ff; }
+.cr { position: absolute; left: 50%; top: 50%; height: 4rpx; background: #f06292; transform-origin: 0 0; }
+.cd { position: absolute; left: 0; top: 50%; height: 4rpx; background: #1dd3a0; margin-top: -2rpx; }
+.cc-dot { position: absolute; left: 50%; top: 50%; width: 14rpx; height: 14rpx; margin: -7rpx 0 0 -7rpx; background: #2b3a67; border-radius: 50%; }
+.cr-lab { font-size: 24rpx; color: #556; margin-top: 6rpx; }
+
+/* 百分格 */
+.g100 { display: flex; flex-wrap: wrap; width: 360rpx; margin: 10rpx auto; border: 3rpx solid #2b3a67; }
+.g-cell { width: 36rpx; height: 36rpx; box-sizing: border-box; border: 1rpx solid #e3e8f5; background: #fff; }
+.g-on { background: #ffd54f; }
+
+/* 圆柱圆锥 */
+.cy-row { display: flex; align-items: center; justify-content: center; margin: 10rpx 0; }
+.cyl {
+  width: 120rpx; height: 140rpx;
+  border: 4rpx solid #4f7cf0;
+  border-radius: 60rpx / 20rpx;
+  background: #f4f8ff;
+}
+.cone-wrap { position: relative; }
+.cone {
+  width: 0; height: 0;
+  border-left: 60rpx solid transparent;
+  border-right: 60rpx solid transparent;
+  border-bottom: 120rpx solid #ff9f43;
+}
+.cone-base {
+  width: 100rpx; height: 26rpx;
+  border: 3rpx solid #ff9f43;
+  border-radius: 50%;
+  margin: -8rpx auto 0;
+}
+
+/* 相遇 */
+.meet-row { display: flex; align-items: center; justify-content: center; }
+.meet-row .em { font-size: 44rpx; }
+.meet-line {
+  flex: 1; max-width: 400rpx;
+  height: 6rpx; background: #c9d6f5;
+  margin: 0 16rpx; position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.meet-car { height: 10rpx; border-radius: 6rpx; }
+.m1 { background: #4f7cf0; }
+.m2 { background: #ff9f43; }
+.meet-star { font-size: 30rpx; }

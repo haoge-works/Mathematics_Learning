@@ -1,0 +1,10 @@
+page {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  color: #223;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font-weight: 600;
+}

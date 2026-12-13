@@ -1,0 +1,160 @@
+// 公式图解组件：根据 spec.type 渲染不同可视化
+// 支持：add/sub/tenframe/bar/coins/clock/array/share/slices/columns/balance/area/layers/fracgrid/ratio/circle/grid100/cylcone/meet
+function seq(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+function gradStyle(n, d) { // 分数圆盘：n 份上色
+  var seg = 360 / d, stops = [];
+  for (var i = 0; i < d; i++) {
+    stops.push((i < n ? '#ffd54f' : '#ffffff') + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg');
+  }
+  return 'background:conic-gradient(' + stops.join(',') + ');';
+}
+
+Component({
+  properties: {
+    spec: { type: Object, value: null, observer: function () { this.prep(); } }
+  },
+  data: { d: null },
+  lifetimes: {
+    attached: function () { this.prep(); }
+  },
+  methods: {
+    prep: function () {
+      var s = this.data.spec;
+      if (!s || !s.type) return;
+      var d = { type: s.type };
+      var i, r, c;
+      switch (s.type) {
+        case 'add':
+          d.e = s.emoji; d.label = s.label || '个';
+          d.g1 = seq(s.a); d.g2 = seq(s.b); d.a = s.a; d.b = s.b; d.sum = s.a + s.b;
+          break;
+        case 'sub':
+          d.e = s.emoji; d.label = s.label || '个';
+          d.items = [];
+          for (i = 0; i < s.total; i++) d.items.push({ taken: i >= s.total - s.take });
+          d.left = s.total - s.take; d.take = s.take; d.total = s.total;
+          break;
+        case 'tenframe':
+          d.mode = s.mode;
+          if (s.mode === 'make') {
+            d.a = s.a; d.b = s.b;
+            d.fillA = seq(s.a); d.extra = seq(s.b);
+            d.moved = 10 - s.a; d.stay = s.b - (10 - s.a);
+            d.stayArr = seq(d.stay); d.movedArr = seq(d.moved);
+          } else {
+            d.m = s.m; d.dd = s.d;
+            d.frame = [];
+            for (i = 0; i < 10; i++) d.frame.push({ taken: i < s.d });
+            d.leftIn = 10 - s.d; d.loose = s.m - 10; d.looseArr = seq(d.loose);
+          }
+          break;
+        case 'bar':
+          d.rows = s.rows;
+          break;
+        case 'coins':
+          d.coins = seq(s.jiao || 10);
+          break;
+        case 'clock':
+          d.hDeg = s.h * 30 + (s.m || 0) * 0.5;
+          d.mDeg = (s.m || 0) * 6;
+          d.cap = s.cap || (s.h + ' 时 ' + (s.m || 0) + ' 分');
+          break;
+        case 'array':
+          d.e = s.emoji; d.cols = s.cols; d.rows = s.rows; d.total = s.rows * s.cols;
+          d.cells = seq(s.rows * s.cols);
+          break;
+        case 'share':
+          d.e = s.emoji; d.groups = s.groups; d.each = Math.floor(s.total / s.groups);
+          d.all = seq(s.total); d.buckets = [];
+          for (i = 0; i < s.groups; i++) d.buckets.push(seq(d.each));
+          break;
+        case 'slices':
+          d.op = s.op || '+';
+          d.fracs = [];
+          for (i = 0; i < s.parts.length; i++) {
+            d.fracs.push({ n: s.parts[i][0], dd: s.parts[i][1], gs: gradStyle(s.parts[i][0], s.parts[i][1]) });
+          }
+          break;
+        case 'columns':
+          d.rows = this.alignCols(s.a, s.b);
+          break;
+        case 'balance':
+          d.left = s.left; d.right = s.right;
+          break;
+        case 'area': {
+          var w = s.w, h = s.h;
+          var sc = Math.min(22, Math.floor(220 / Math.max(w, h)));
+          if (sc < 8) sc = 8;
+          d.shape = s.shape; d.mode = s.mode || 'area';
+          d.W = w * sc; d.H = h * sc; d.w = w; d.h = h;
+          d.b = s.b || 0; d.up = s.up || 0;
+          d.cells = null;
+          if ((s.shape === 'rect' || s.shape === 'square') && w * h <= 96) d.cells = seq(w * h);
+          break;
+        }
+        case 'layers':
+          d.l = s.l; d.w = s.w; d.h = s.h;
+          d.perLayer = s.l * s.w;
+          d.layerCells = seq(s.l * s.w > 40 ? 40 : s.l * s.w);
+          d.cols = s.l > 8 ? 8 : s.l;
+          d.stack = seq(Math.min(s.h, 4));
+          break;
+        case 'fracgrid': {
+          d.dd = s.d; d.b = s.b;
+          d.cells = [];
+          for (r = 0; r < s.b; r++) for (c = 0; c < s.d; c++) {
+            var cls = r < s.a ? (c < s.c ? 'fg-both' : 'fg-r') : (c < s.c ? 'fg-c' : 'fg-n');
+            d.cells.push({ cls: cls });
+          }
+          d.overlap = s.a * s.c; d.tot = s.b * s.d;
+          d.lab1 = s.a + '/' + s.b; d.lab2 = s.c + '/' + s.d;
+          break;
+        }
+        case 'ratio':
+          d.pairs = [];
+          for (i = 0; i < s.parts.length; i++) {
+            d.pairs.push({ e: s.emojis[i], n: s.parts[i] });
+          }
+          d.groups = s.groups || 2;
+          d.garr = seq(d.groups);
+          break;
+        case 'circle':
+          d.size = 160; d.r = s.r;
+          break;
+        case 'grid100': {
+          d.cells = [];
+          for (i = 0; i < 100; i++) d.cells.push({ on: i < s.p });
+          d.p = s.p;
+          break;
+        }
+        case 'cylcone':
+          break;
+        case 'meet':
+          d.v1 = s.v1; d.v2 = s.v2;
+          break;
+      }
+      this.setData({ d: d });
+    },
+    alignCols: function (a, b) {
+      function split(x) {
+        var pp = x.split('.');
+        return { ip: pp[0], fp: pp[1] ? pp[1].split('') : [] };
+      }
+      var A = split(a), B = split(b);
+      var maxI = Math.max(A.ip.length, B.ip.length);
+      var maxF = Math.max(A.fp.length, B.fp.length);
+      function cellsOf(p) {
+        var cells = [];
+        var pad = maxI - p.ip.length;
+        for (var i = 0; i < pad; i++) cells.push({ ch: '', pt: false });
+        for (i = 0; i < p.ip.length; i++) cells.push({ ch: p.ip[i], pt: false });
+        cells.push({ ch: '.', pt: true });
+        for (i = 0; i < maxF; i++) {
+          cells.push({ ch: i < p.fp.length ? p.fp[i] : '', pt: false });
+        }
+        return cells;
+      }
+      return [cellsOf(A), cellsOf(B)];
+    }
+  }
+});

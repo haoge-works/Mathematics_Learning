@@ -1,0 +1,91 @@
+<view class="page" style="background:{{color}}22">
+
+  <!-- 难度选择弹层 -->
+  <view class="lv-mask" wx:if="{{showLevel}}">
+    <view class="lv-panel">
+      <view class="lv-title">「{{kpName}}」练习</view>
+      <view class="lv-sub">请选择一套题</view>
+      <view class="lv-card" bindtap="chooseLevel" data-lv="1">
+        <view class="lv-name">📗 基础篇</view>
+        <view class="lv-desc">小数字、一步运算，直接套公式，巩固基本功</view>
+      </view>
+      <view class="lv-card" bindtap="chooseLevel" data-lv="2">
+        <view class="lv-name">🔥 挑战篇</view>
+        <view class="lv-desc">更大数字、多步运算、逆推和应用题，考验真功夫</view>
+      </view>
+      <view class="lv-card" bindtap="chooseLevel" data-lv="3">
+        <view class="lv-name">🏆 竞赛篇</view>
+        <view class="lv-desc">奥数入门：鸡兔同笼、图形拼切、余数问题、连比分配</view>
+      </view>
+      <view class="lv-cancel" bindtap="closeLevel">返回</view>
+    </view>
+  </view>
+
+  <block wx:if="{{!showLevel}}">
+    <!-- 顶部进度 -->
+    <view class="topbar">
+      <view class="lv-badge" style="background:{{color}}{{lv === 1 ? '33' : '55'}}">{{levelName}}</view>
+      <view class="progress-text">{{idx}} / {{total}}</view>
+      <view class="progress-track">
+        <view class="progress-fill" style="width:{{idx / total * 100}}%;background:{{color}}"></view>
+      </view>
+      <view class="correct-text">答对 {{correct}}</view>
+    </view>
+
+    <!-- 题目 -->
+    <view class="q-card" wx:if="{{!finished}}">
+      <view class="q-text">{{q}}</view>
+
+      <!-- 选择题 -->
+      <view wx:if="{{choices}}" class="choices">
+        <view
+          wx:for="{{choices}}" wx:key="*this"
+          class="choice {{input === item && feedback ? (feedback === 'right' ? 'c-right' : 'c-wrong') : ''}}"
+          bindtap="pickChoice" data-v="{{item}}">{{item}}</view>
+      </view>
+
+      <!-- 填空题 -->
+      <view wx:else class="input-area">
+        <input
+          class="q-input {{feedback === 'right' ? 'c-right' : (feedback === 'wrong' ? 'c-wrong' : '')}}"
+          value="{{input}}"
+          bindinput="onInput"
+          bindconfirm="submit"
+          confirm-type="done"
+          placeholder="输入答案"
+          disabled="{{feedback !== ''}}" />
+        <button class="btn-submit" style="background:{{color}}" bindtap="submit" disabled="{{feedback !== '' || input === ''}}">提交</button>
+      </view>
+
+      <!-- 反馈 -->
+      <view wx:if="{{feedback === 'right'}}" class="fb fb-right">
+        ✅ 答对啦！
+        <view wx:if="{{method}}" class="method-line">{{method}}</view>
+      </view>
+      <view wx:if="{{feedback === 'wrong'}}" class="fb fb-wrong">
+        ❌ 正确答案：{{lastA}}（你答的：{{lastUa || '空'}}）
+        <view wx:if="{{method}}" class="method-line">{{method}}</view>
+      </view>
+
+      <button wx:if="{{feedback}}" class="btn-next" style="background:{{color}}" bindtap="onNext">
+        {{idx >= total ? '查看成绩' : '下一题'}}
+      </button>
+    </view>
+
+    <!-- 结算 -->
+    <view class="result-card" wx:if="{{finished}}">
+      <view class="result-emoji">{{correct >= 8 ? '🎉' : (correct >= 6 ? '👍' : '💪')}}</view>
+      <view class="result-title">{{correct >= 8 ? '太棒了！' : (correct >= 6 ? '不错哦！' : '继续加油！')}}</view>
+      <view class="result-score">{{levelName}} · 答对 {{correct}} / {{total}} 题</view>
+      <view wx:if="{{passedNow}}" class="result-pass">🔓 本知识点已通关，新关卡解锁！</view>
+      <view wx:if="{{correct < 8 && lv >= 2}}" class="result-tip">这一档有点难？去基础篇再巩固一下基本功。</view>
+      <view wx:if="{{correct >= 8 && lv === 1}}" class="result-tip">基础篇满分没问题？去挑战篇试试身手！</view>
+      <view wx:if="{{correct >= 8 && lv === 2}}" class="result-tip">挑战篇也难不倒你？竞赛篇等你来战！🏆</view>
+      <view class="result-btns">
+        <button class="r-btn r-again" style="background:{{color}}" bindtap="restart">再练一轮（选难度）</button>
+        <button class="r-btn r-lesson" bindtap="goBackLesson">回看讲解</button>
+        <button class="r-btn r-home" bindtap="goHome">返回首页</button>
+      </view>
+    </view>
+  </block>
+</view>

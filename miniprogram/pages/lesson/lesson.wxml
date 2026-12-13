@@ -1,0 +1,43 @@
+<view class="page" wx:if="{{k}}">
+  <!-- 头部 -->
+  <view class="head" style="background:{{color}}">
+    <view class="head-icon">{{k.icon}}</view>
+    <view class="head-name">{{k.name}}</view>
+    <view class="head-sum">{{k.summary}}</view>
+  </view>
+
+  <!-- 公式区 -->
+  <view class="sec">
+    <view class="sec-title">📐 公式与规则 <text class="sec-hint">（点击有图解的公式可看图）</text></view>
+    <view
+      class="f-card {{item.demo ? 'f-hasdemo' : ''}}"
+      wx:for="{{k.formulas}}" wx:key="f"
+      bindtap="{{item.demo ? 'toggleDemo' : ''}}"
+      data-i="{{index}}">
+      <view class="f-formula">{{item.f}}<text wx:if="{{item.demo}}" class="f-eye">{{openDemo === index ? '收起 ▲' : '看图解 👁'}}</text></view>
+      <view class="f-note">{{item.n}}</view>
+      <demo wx:if="{{item.demo && openDemo === index}}" spec="{{item.demo}}" />
+    </view>
+  </view>
+
+  <!-- 例题区 -->
+  <view class="sec">
+    <view class="sec-title">✏️ 例题</view>
+    <view class="ex-card">
+      <view class="ex-q">{{k.example.q}}</view>
+      <view class="ex-step" wx:for="{{k.example.steps}}" wx:key="*this">{{item}}</view>
+      <view class="ex-ans">{{k.example.a}}</view>
+    </view>
+  </view>
+
+  <!-- 提示区 -->
+  <view class="sec">
+    <view class="sec-title">💡 小提示</view>
+    <view class="tip-card">{{k.tip}}</view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="btn-area">
+    <button class="btn-quiz" style="background:{{color}}" bindtap="goQuiz">我学会了，去练习</button>
+  </view>
+</view>

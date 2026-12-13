@@ -1,0 +1,105 @@
+.page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  padding-bottom: 60rpx;
+}
+.head {
+  padding: 44rpx 36rpx;
+  color: #fff;
+  border-radius: 0 0 32rpx 32rpx;
+}
+.head-icon { font-size: 60rpx; }
+.head-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-top: 10rpx;
+}
+.head-sum {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-top: 8rpx;
+  line-height: 1.5;
+}
+.sec { padding: 24rpx 28rpx 0; }
+.sec-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #223;
+  margin-bottom: 14rpx;
+}
+.f-card {
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 14rpx;
+  box-shadow: 0 4rpx 14rpx rgba(80, 100, 160, 0.06);
+}
+.f-hasdemo {
+  border: 2rpx solid #dbe4f8;
+}
+.sec-hint {
+  font-size: 22rpx;
+  color: #99a;
+  font-weight: 400;
+}
+.f-eye {
+  float: right;
+  font-size: 22rpx;
+  color: #4f7cf0;
+  font-weight: 400;
+  margin-left: 12rpx;
+}
+.f-formula {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2b3a67;
+}
+.f-note {
+  font-size: 25rpx;
+  color: #778;
+  margin-top: 8rpx;
+  line-height: 1.5;
+}
+.ex-card {
+  background: #fff;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 14rpx rgba(80, 100, 160, 0.06);
+}
+.ex-q {
+  font-size: 29rpx;
+  color: #223;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.ex-step {
+  font-size: 27rpx;
+  color: #556;
+  margin-top: 12rpx;
+  padding-left: 18rpx;
+  border-left: 6rpx solid #dbe4f8;
+}
+.ex-ans {
+  margin-top: 16rpx;
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #1d9e77;
+}
+.tip-card {
+  background: #fff8e8;
+  border: 2rpx solid #ffe3a3;
+  border-radius: 18rpx;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+  color: #8a6d2f;
+  line-height: 1.6;
+}
+.btn-area { padding: 40rpx 28rpx 0; }
+.btn-quiz {
+  color: #fff;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 8rpx 0;
+}
+.btn-quiz::after { border: none; }

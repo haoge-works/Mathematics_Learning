@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="head">
+    <view class="head-title">📕 错题本</view>
+    <view class="head-sub">做错的题会自动收进来，清空一道就表示已掌握</view>
+    <view class="clear-btn" bindtap="clear" wx:if="{{list.length}}">清空</view>
+  </view>
+
+  <view wx:if="{{!list.length}}" class="empty">
+    <view class="empty-icon">🎈</view>
+    <view class="empty-text">还没有错题，太棒了！</view>
+  </view>
+
+  <view class="w-card" wx:for="{{list}}" wx:key="ts">
+    <view class="w-top">
+      <text class="w-kp">{{item.kpName}}</text>
+      <text class="w-time">{{item.time}}</text>
+    </view>
+    <view class="w-q">{{item.q}}</view>
+    <view class="w-ans">
+      <view class="w-line w-ua">你的答案：{{item.ua}}</view>
+      <view class="w-line w-right">正确答案：{{item.a}}</view>
+    </view>
+    <view class="w-btns">
+      <view class="w-btn w-practice" bindtap="practice" data-id="{{item.kpId}}">去同类练习</view>
+      <view class="w-btn w-remove" bindtap="remove" data-ts="{{item.ts}}">已掌握，移除</view>
+    </view>
+  </view>
+
+  <view class="footer-space"></view>
+</view>

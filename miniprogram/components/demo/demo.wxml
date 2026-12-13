@@ -1,0 +1,231 @@
+<view wx:if="{{d}}" class="demo">
+  <!-- 加法：两组实物合起来 -->
+  <view wx:if="{{d.type === 'add'}}" class="blk">
+    <view class="group-box">
+      <view class="items">
+        <text class="em {{index >= d.a ? 'em2' : ''}}" wx:for="{{d.g1}}" wx:key="*this" wx:for-index="index">{{d.e}}</text>
+        <text class="plus">＋</text>
+        <text class="em em2" wx:for="{{d.g2}}" wx:key="*this">{{d.e}}</text>
+      </view>
+      <view class="cap">{{d.a}} 个{{d.label}} 加上 {{d.b}} 个{{d.label}}</view>
+    </view>
+    <view class="arrow">⬇ 合起来</view>
+    <view class="sum-box"><text class="em" wx:for="{{seqArr}}" wx:key="*this"></text><text class="sum-t">{{d.a}} + {{d.b}} = {{d.sum}}（{{d.label}}）</text></view>
+  </view>
+
+  <!-- 减法：划掉拿走的部分 -->
+  <view wx:if="{{d.type === 'sub'}}" class="blk">
+    <view class="items big-items">
+      <text class="em {{item.taken ? 'em-taken' : ''}}" wx:for="{{d.items}}" wx:key="index">{{d.e}}</text>
+    </view>
+    <view class="cap">{{d.total}} 个{{d.label}}，划掉（拿走）{{d.take}} 个 → 剩 {{d.left}} 个</view>
+    <view class="sum-t">{{d.total}} − {{d.take}} = {{d.left}}</view>
+  </view>
+
+  <!-- 凑十法 -->
+  <view wx:if="{{d.type === 'tenframe' && d.mode === 'make'}}" class="blk">
+    <view class="cap">把 {{d.b}} 拆成 {{d.moved}} 和 {{d.stay}}：先拿 {{d.moved}} 个把左边框填满 10</view>
+    <view class="tf-row">
+      <view class="tframe">
+        <view class="tf-cell" wx:for="{{d.fillA}}" wx:key="*this"><text class="em">{{'🍎'}}</text></view>
+        <view class="tf-cell" wx:for="{{d.movedArr}}" wx:key="*this"><text class="em em2">{{'🍎'}}</text></view>
+        <view class="tf-cell" wx:for="{{10 - d.a - d.moved}}" wx:key="*this" wx:for-item="e2"></view>
+      </view>
+      <text class="plus">＋</text>
+      <view class="loose">
+        <text class="em em2" wx:for="{{d.stayArr}}" wx:key="*this">{{'🍎'}}</text>
+        <view class="loose-t">剩 {{d.stay}} 个</view>
+      </view>
+    </view>
+    <view class="sum-t">{{d.a}} + {{d.moved}} = 10，10 + {{d.stay}} = {{d.a + d.b}}</view>
+  </view>
+
+  <!-- 破十法 -->
+  <view wx:if="{{d.type === 'tenframe' && d.mode === 'break'}}" class="blk">
+    <view class="cap">把 {{d.m}} 拆成 10 和 {{d.loose}}：先用整十的 10 去减</view>
+    <view class="tf-row">
+      <view class="tframe">
+        <view class="tf-cell {{item.taken ? 'cell-taken' : ''}}" wx:for="{{d.frame}}" wx:key="index"><text wx:if="{{!item.taken}}" class="em">{{'🍎'}}</text><text wx:else class="em em-del">❌</text></view>
+      </view>
+      <view class="loose">
+        <text class="em" wx:for="{{d.looseArr}}" wx:key="*this">{{'🍎'}}</text>
+        <view class="loose-t">零散 {{d.loose}} 个</view>
+      </view>
+    </view>
+    <view class="sum-t">10 − {{d.dd}} = {{10 - d.dd}}，{{10 - d.dd}} + {{d.loose}} = {{d.m - d.dd}}</view>
+  </view>
+
+  <!-- 长度条 -->
+  <view wx:if="{{d.type === 'bar'}}" class="blk">
+    <view class="bar-row" wx:for="{{d.rows}}" wx:key="label">
+      <view class="bar-label">{{item.label}}</view>
+      <view class="bar-wrap">
+        <view class="bar {{item.cls}}" style="width:{{item.len * 100 / item.max}}%">{{item.len}} {{item.unit}}</view>
+      </view>
+    </view>
+    <view class="cap">{{d.rows[0].note}}</view>
+  </view>
+
+  <!-- 人民币：1元 = 10角 -->
+  <view wx:if="{{d.type === 'coins'}}" class="blk">
+    <view class="coins-row">
+      <text class="em" wx:for="{{d.coins}}" wx:key="*this">🪙</text>
+    </view>
+    <view class="cap">1 个 1 元硬币 换 10 个 1 角硬币</view>
+    <view class="sum-t">1元 = 10角</view>
+  </view>
+
+  <!-- 钟表 -->
+  <view wx:if="{{d.type === 'clock'}}" class="blk">
+    <view class="clockface">
+      <view class="hand hh" style="transform:rotate({{d.hDeg}}deg)"></view>
+      <view class="hand mm" style="transform:rotate({{d.mDeg}}deg)"></view>
+      <view class="center-dot"></view>
+    </view>
+    <view class="cap">{{d.cap}}：分针走一圈 60 小格 = 60 分钟</view>
+  </view>
+
+  <!-- 乘法阵列 -->
+  <view wx:if="{{d.type === 'array'}}" class="blk">
+    <view class="arr-grid" style="width:{{d.cols * 64}}rpx">
+      <view class="arr-cell" wx:for="{{d.cells}}" wx:key="*this"><text class="em">{{d.e}}</text></view>
+    </view>
+    <view class="cap">每行 {{d.cols}} 个，共 {{d.rows}} 行</view>
+    <view class="sum-t">{{d.cols}} × {{d.rows}} = {{d.total}}</view>
+  </view>
+
+  <!-- 除法平均分 -->
+  <view wx:if="{{d.type === 'share'}}" class="blk">
+    <view class="share-row">
+      <view class="bucket" wx:for="{{d.buckets}}" wx:key="index" wx:for-item="bk">
+        <view class="bk-head">👥{{index + 1}}</view>
+        <view class="bk-items"><text class="em" wx:for="{{bk}}" wx:key="*this">{{d.e}}</text></view>
+      </view>
+    </view>
+    <view class="cap">{{d.groups * d.each}} 个{{d.e === '🍬' ? '糖' : '物品'}}平均分给 {{d.groups}} 个人，每人 {{d.each}} 个</view>
+    <view class="sum-t">{{d.groups * d.each}} ÷ {{d.groups}} = {{d.each}}</view>
+  </view>
+
+  <!-- 分数圆盘 -->
+  <view wx:if="{{d.type === 'slices'}}" class="blk">
+    <view class="frac-row">
+      <view class="frac-item" wx:for="{{d.fracs}}" wx:key="index">
+        <view class="pie" style="{{item.gs}}"></view>
+        <view class="frac-lab">{{item.n}}/{{item.dd}}</view>
+      </view>
+      <text class="plus" wx:if="{{d.op === '+'}}">＋</text>
+      <text class="plus" wx:if="{{d.op === '-'}}">−</text>
+      <text class="plus" wx:if="{{d.op === '='}}">=</text>
+      <view class="frac-item" wx:if="{{d.result}}">
+        <view class="pie" style="{{d.resultGs}}"></view>
+        <view class="frac-lab">{{d.result}}</view>
+      </view>
+    </view>
+    <view class="cap">分母相同 → 每份一样大 → 分子直接加减</view>
+  </view>
+
+  <!-- 竖式对齐（小数点对齐） -->
+  <view wx:if="{{d.type === 'columns'}}" class="blk">
+    <view class="vcol">
+      <view class="vrow" wx:for="{{d.rows}}" wx:key="index">
+        <view class="vcell {{c.pt ? 'v-pt' : ''}}" wx:for="{{item}}" wx:for-item="c" wx:key="index">{{c.ch}}</view>
+      </view>
+      <view class="vline"></view>
+      <view class="v-note">小数点对齐 = 数位对齐</view>
+    </view>
+  </view>
+
+  <!-- 天平（方程） -->
+  <view wx:if="{{d.type === 'balance'}}" class="blk">
+    <view class="balance-row">
+      <view class="pan">{{d.left}}</view>
+      <view class="beam"></view>
+      <view class="pan">{{d.right}}</view>
+    </view>
+    <view class="cap">天平两边同时减去同一个数，仍然平衡</view>
+  </view>
+
+  <!-- 面积格子图 -->
+  <view wx:if="{{d.type === 'area'}}" class="blk">
+    <view wx:if="{{d.shape === 'rect' || d.shape === 'square'}}" class="areabox" style="width:{{d.W}}px;height:{{d.H}}px">
+      <view class="acell" wx:for="{{d.cells}}" wx:key="*this"></view>
+    </view>
+    <view class="cap" wx:if="{{d.shape !== 'tri' && d.shape !== 'trap'}}">每行 {{d.w}} 格，共 {{d.h}} 行 → {{d.w}} × {{d.h}} = {{d.w * d.h}}（平方厘米）</view>
+  </view>
+
+  <!-- 体积分层图 -->
+  <view wx:if="{{d.type === 'layers'}}" class="blk">
+    <view class="layer-stack">
+      <view class="layer" wx:for="{{d.stack}}" wx:key="*this" style="width:{{d.l * 30}}rpx">
+        <view class="lcell" wx:for="{{d.layerCells}}" wx:key="*this"></view>
+      </view>
+    </view>
+    <view class="cap">每层 {{d.l}} × {{d.w}} = {{d.perLayer}} 块，共 {{d.h}} 层</view>
+    <view class="sum-t">V = {{d.l}} × {{d.w}} × {{d.h}} = {{d.l * d.w * d.h}}（立方厘米）</view>
+  </view>
+
+  <!-- 分数乘分数网格 -->
+  <view wx:if="{{d.type === 'fracgrid'}}" class="blk">
+    <view class="fg-grid cols-{{d.dd}}">
+      <view class="fg-cell {{item.cls}}" wx:for="{{d.cells}}" wx:key="index"></view>
+    </view>
+    <view class="cap">取了 {{d.overlap}} / {{d.tot}} 份 → 重叠部分就是积</view>
+    <view class="sum-t">{{d.lab1}} × {{d.lab2}} = {{d.overlap}}/{{d.tot}}</view>
+  </view>
+
+  <!-- 比：实物对比 -->
+  <view wx:if="{{d.type === 'ratio'}}" class="blk">
+    <view class="ratio-row" wx:for="{{d.garr}}" wx:key="*this" wx:for-index="gi">
+      <text class="em" wx:for="{{d.pairs}}" wx:key="index" wx:for-item="pr">{{pr.e}}</text>
+      <text class="plus">→ 第 {{gi + 1}} 组</text>
+    </view>
+    <view class="cap">每份个数相同，才是按比分配</view>
+  </view>
+
+  <!-- 圆 -->
+  <view wx:if="{{d.type === 'circle'}}" class="blk">
+    <view class="circ-demo">
+      <view class="cc" style="width:{{d.size}}px;height:{{d.size}}px">
+        <view class="cr" style="width:{{d.size / 2}}px"></view>
+        <view class="cd" style="width:{{d.size}}px"></view>
+        <view class="cc-dot"></view>
+      </view>
+      <view class="cr-lab">r = {{d.r}}</view>
+      <view class="cr-lab">d = 2r = {{2 * d.r}}</view>
+      <view class="cr-lab">C = 2πr ≈ {{d.size / 2}} × 2 × 3.14</view>
+    </view>
+  </view>
+
+  <!-- 百分格 -->
+  <view wx:if="{{d.type === 'grid100'}}" class="blk">
+    <view class="g100">
+      <view class="g-cell {{item.on ? 'g-on' : ''}}" wx:for="{{d.cells}}" wx:key="index"></view>
+    </view>
+    <view class="sum-t">涂色 {{d.p}} 格 = {{d.p}}/100 = {{d.p}}%</view>
+  </view>
+
+  <!-- 圆柱圆锥 -->
+  <view wx:if="{{d.type === 'cylcone'}}" class="blk">
+    <view class="cy-row">
+      <view class="cyl"></view>
+      <text class="plus">＝3 ×</text>
+      <view class="cone-wrap"><view class="cone"></view><view class="cone-base"></view></view>
+    </view>
+    <view class="cap">等底等高：圆锥体积是圆柱的三分之一</view>
+    <view class="sum-t">V锥 = 1/3 × V柱</view>
+  </view>
+
+  <!-- 相遇问题 -->
+  <view wx:if="{{d.type === 'meet'}}" class="blk">
+    <view class="meet-row">
+      <text class="em">🚗</text>
+      <view class="meet-line">
+        <view class="meet-car m1" style="width:{{d.v1 * 4}}%"></view>
+        <view class="meet-star">💥</view>
+        <view class="meet-car m2" style="width:{{d.v2 * 4}}%"></view>
+      </view>
+      <text class="em">🚌</text>
+    </view>
+    <view class="cap">相向而行：总路程 = 速度和 × 时间</view>
+  </view>
+</view>
