@@ -148,14 +148,20 @@
     </view>
     <view class="arrow" wx:if="{{d.result}}">⬇</view>
     <view class="sum-t" wx:if="{{d.result}}">{{d.result}}</view>
-    <!-- 分块扇形：每份一块，数得清 -->
+    <!-- 分块扇形：半径分隔线 + 每份序号，数得清 -->
     <view class="frac-row">
       <view class="frac-item" wx:for="{{d.fracs}}" wx:key="index">
-        <view class="pie-block">
+        <view class="pie-block" style="{{item.gs}}">
+          <!-- 半径分隔线：每两条线夹出一份 -->
           <view
             wx:for="{{item.seg}}" wx:key="rot" wx:for-item="sg"
-            class="pie-slice {{sg.on ? 'ps-on' : ''}}"
+            class="pie-line"
             style="transform:rotate({{sg.rot}}deg)"></view>
+          <!-- 每份中央的份数序号 -->
+          <view
+            wx:for="{{item.seg}}" wx:key="idx" wx:for-item="sg"
+            class="pie-idx {{sg.on ? 'pi-on' : ''}}"
+            style="left:{{sg.mx}}rpx;top:{{sg.my}}rpx">{{sg.idx}}</view>
         </view>
         <view class="frac-lab">{{item.n}}/{{item.dd}}</view>
       </view>
@@ -163,7 +169,7 @@
       <text class="plus" wx:if="{{d.op === '-'}}">−</text>
       <text class="plus" wx:if="{{d.op === '='}}">=</text>
     </view>
-    <view class="cap">每份一样大 → 数一数：分母是分成的份数，分子是涂色的份数</view>
+    <view class="cap">圆里的线把饼平均分——每一份都一样大，数一数：分成几份（分母），涂色几份（分子）</view>
   </view>
 
   <!-- 竖式对齐（小数点对齐） -->

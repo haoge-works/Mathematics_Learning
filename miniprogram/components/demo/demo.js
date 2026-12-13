@@ -89,24 +89,44 @@ Component({
           d.op = s.op || '+';
           // 分数条：每条平均分成 d 格，涂 n 格，格间有缝，数得清
           d.bars = [];
-          // 分块扇形：每份一块（间隙分隔）
+          // 分块扇形：半径分隔线 + 每份序号 + 按份涂色
           d.fracs = [];
-          var sk, kn, kd, seg, cells;
+          var sk, kn, kd, seg, cells, stops;
           for (i = 0; i < s.parts.length; i++) {
             kn = s.parts[i][0]; kd = s.parts[i][1];
-            seg = [];
-            for (sk = 0; sk < kd; sk++) seg.push({ on: sk < kn, rot: Math.round(sk * 360 / kd) });
-            d.fracs.push({ n: kn, dd: kd, seg: seg });
+            seg = []; stops = [];
+            for (sk = 0; sk < kd; sk++) {
+              var from = sk * 360 / kd, mid = (sk + 0.5) * 360 / kd, to = (sk + 1) * 360 / kd;
+              stops.push((sk < kn ? '#ffd54f' : '#ffffff') + ' ' + Math.round(from) + 'deg ' + Math.round(to) + 'deg');
+              seg.push({
+                on: sk < kn,
+                rot: Math.round(from),
+                mx: Math.round(120 + 62 * Math.sin(mid * Math.PI / 180)),
+                my: Math.round(120 - 62 * Math.cos(mid * Math.PI / 180)),
+                idx: sk + 1
+              });
+            }
+            d.fracs.push({ n: kn, dd: kd, seg: seg, gs: 'background:conic-gradient(' + stops.join(',') + ');' });
             cells = [];
             for (sk = 0; sk < kd; sk++) cells.push(sk < kn);
             d.bars.push({ n: kn, dd: kd, cells: cells });
           }
           if (s.result) {
             var rn = Number(s.result.split('/')[0]), rd = Number(s.result.split('/')[1]);
-            seg = [];
-            for (sk = 0; sk < rd; sk++) seg.push({ on: sk < rn, rot: Math.round(sk * 360 / rd) });
+            seg = []; stops = [];
+            for (sk = 0; sk < rd; sk++) {
+              var rfrom = sk * 360 / rd, rmid = (sk + 0.5) * 360 / rd, rto = (sk + 1) * 360 / rd;
+              stops.push((sk < rn ? '#ffd54f' : '#ffffff') + ' ' + Math.round(rfrom) + 'deg ' + Math.round(rto) + 'deg');
+              seg.push({
+                on: sk < rn,
+                rot: Math.round(rfrom),
+                mx: Math.round(120 + 62 * Math.sin(rmid * Math.PI / 180)),
+                my: Math.round(120 - 62 * Math.cos(rmid * Math.PI / 180)),
+                idx: sk + 1
+              });
+            }
             d.result = s.result;
-            d.fracs.push({ n: rn, dd: rd, seg: seg });
+            d.fracs.push({ n: rn, dd: rd, seg: seg, gs: 'background:conic-gradient(' + stops.join(',') + ');' });
             cells = [];
             for (sk = 0; sk < rd; sk++) cells.push(sk < rn);
             d.bars.push({ n: rn, dd: rd, cells: cells });
