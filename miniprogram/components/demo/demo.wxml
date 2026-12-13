@@ -164,25 +164,25 @@
     </view>
   </view>
 
-  <!-- 竖式分步（100以内加减法） -->
+  <!-- 竖式分步（100以内加减法 / 多位数乘一位数） -->
   <view wx:if="{{d.type === 'vstep'}}" class="blk">
     <view class="vcol">
       <view class="vrow vs-head">
         <view class="vcell v-hcell" wx:for="{{d.head}}" wx:key="index">{{item.ch}}</view>
       </view>
       <view class="vrow vs-carry">
-        <view class="vcell vs-c {{item.ch ? 'vs-c-on' : ''}}" wx:for="{{d.carry}}" wx:key="index">{{item.ch}}</view>
+        <view class="vcell vs-c {{item.ch ? 'vs-c-on' : ''}}" wx:for="{{d.op === '×' ? d.carryRow : d.carry}}" wx:key="index">{{item.ch}}</view>
       </view>
       <view class="vrow">
         <view class="vcell" wx:for="{{d.aRow}}" wx:key="index">{{item.ch}}</view>
       </view>
       <view class="vrow">
         <view class="vcell vs-op">{{d.op}}</view>
-        <view class="vcell" wx:for="{{[d.bRow[1], d.bRow[2]]}}" wx:key="index">{{item.ch}}</view>
+        <view class="vcell" wx:for="{{d.op === '×' ? d.bRow : [d.bRow[1], d.bRow[2]]}}" wx:key="index">{{item.ch}}</view>
       </view>
       <view class="vline"></view>
       <view class="vrow vs-res">
-        <view class="vcell" wx:for="{{d.res}}" wx:key="index">{{item.ch}}</view>
+        <view class="vcell" wx:for="{{d.op === '×' ? d.resRow : d.res}}" wx:key="index">{{item.ch}}</view>
       </view>
     </view>
     <view class="vs-steps">

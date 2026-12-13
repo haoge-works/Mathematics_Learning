@@ -193,6 +193,39 @@ Component({
           var vop = s.op || '+', VA = s.a, VB = s.b;
           var va10 = Math.floor(VA / 10), va1 = VA % 10, vb10 = Math.floor(VB / 10), vb1 = VB % 10;
           d.op = vop;
+          d.steps = [];
+          if (vop === '×') {
+            // 多位数 × 一位数：逐位相乘 + 进位
+            var digs = String(VA).split('').map(Number);
+            var single = VB, len = digs.length;
+            var names = ['个', '十', '百', '千'];
+            d.head = [];
+            for (i = 0; i < len; i++) d.head.push({ ch: names[len - 1 - i] });
+            d.aRow = [];
+            for (i = 0; i < len; i++) d.aRow.push({ ch: digs[i] });
+            d.bRow = [];
+            for (i = 0; i < len - 1; i++) d.bRow.push({ ch: '' });
+            d.bRow.push({ ch: single });
+            // 从个位起逐位算
+            var carry = 0, resD = [], notes = [], carryInto = [];
+            for (i = len - 1; i >= 0; i--) {
+              var prod = digs[i] * single + carry;
+              resD.unshift(prod % 10);
+              carryInto.unshift(carry);
+              notes.unshift('第 ' + (len - i) + ' 步 · ' + names[len - 1 - i] + '位：' + digs[i] + ' × ' + single + (carry ? ' + ' + carry + '（进上来的）' : '') + ' = ' + prod + (prod >= 10 ? '，写 ' + (prod % 10) + ' 向前一位进 ' + Math.floor(prod / 10) : '，写 ' + prod));
+              carry = Math.floor(prod / 10);
+            }
+            if (carry > 0) resD.unshift(carry); // 最高位再进位
+            d.carryRow = [];
+            for (i = 0; i < len; i++) d.carryRow.push({ ch: carryInto[i] > 0 ? String(carryInto[i]) : '' });
+            d.resRow = [];
+            for (i = 0; i < resD.length; i++) d.resRow.push({ ch: resD[i] });
+            while (d.resRow.length < len) d.resRow.unshift({ ch: '' });
+            d.steps = notes;
+            d.ans = VA + ' × ' + single + ' = ' + (VA * single);
+            break;
+          }
+          d.op = vop;
           d.head = [{ ch: '百' }, { ch: '十' }, { ch: '个' }];
           d.steps = [];
           if (vop === '+') {
