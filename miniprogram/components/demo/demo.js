@@ -189,6 +189,22 @@ Component({
           d.final = s.a - (s.b - s.c);
           break;
         }
+        case 'perim': {
+          // 周长：沿边一圈的长度
+          var pl = s.l || 8, pw = s.w || 5;
+          var psc = Math.min(24, Math.floor(200 / Math.max(pl, pw)));
+          if (psc < 8) psc = 8;
+          d.shape = s.shape || (pl === pw ? 'square' : 'rect');
+          d.W = pl * psc;
+          d.H = pw * psc;
+          d.l = pl;
+          d.w = pw;
+          d.P = d.shape === 'square' ? pl * 4 : (pl + pw) * 2;
+          d.expr = d.shape === 'square'
+            ? pl + ' + ' + pl + ' + ' + pl + ' + ' + pl + ' = ' + d.P
+            : pl + ' + ' + pw + ' + ' + pl + ' + ' + pw + ' = ' + (2 * (pl + pw)) + '，也就是 (' + pl + ' + ' + pw + ') × 2 = ' + d.P;
+          break;
+        }
         case 'divstep': {
           // 长除法竖式分步：a ÷ b（b 为一位数）
           var dividend = s.a, divisor = s.b;

@@ -164,6 +164,23 @@
     </view>
   </view>
 
+  <!-- 周长：沿边一圈 -->
+  <view wx:if="{{d.type === 'perim'}}" class="blk">
+    <view class="peri-wrap" style="width:{{d.W + 90}}px;height:{{d.H + 70}}px">
+      <view class="peri-box" style="width:{{d.W}}px;height:{{d.H}}px">
+        <view class="peri-ant a1">🐜</view>
+        <view class="peri-ant a2">🐜</view>
+        <view class="peri-ant a3">🐜</view>
+        <view class="peri-ant a4">🐜</view>
+        <view wx:if="{{d.shape !== 'square'}}" class="peri-lab peri-lab-top">长 {{d.l}} 厘米</view>
+        <view wx:if="{{d.shape !== 'square'}}" class="peri-lab peri-lab-left">宽 {{d.w}} 厘米</view>
+        <view wx:if="{{d.shape === 'square'}}" class="peri-lab peri-lab-top">边长 {{d.l}} 厘米</view>
+      </view>
+    </view>
+    <view class="sum-t">{{d.expr}}</view>
+    <view class="cap">🐜 沿着边爬一整圈回到起点：这一圈的长就是周长</view>
+  </view>
+
   <!-- 长除法竖式分步 -->
   <view wx:if="{{d.type === 'divstep'}}" class="blk">
     <view class="vcol">
