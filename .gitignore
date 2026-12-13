@@ -11,5 +11,10 @@ dist/
 Thumbs.db
 .DS_Store
 
+# 公式参考图片（原始资料，不入库）
+*.jpg
+*.jpeg
+*.png
+
 # 日志
 *.log
