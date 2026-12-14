@@ -18,3 +18,7 @@ Thumbs.db
 
 # 日志
 *.log
+
+# WorkBuddy 工作区内部文件（应用卡标记、记忆等，不属于项目代码）
+.wbapp_*.genie
+.workbuddy/

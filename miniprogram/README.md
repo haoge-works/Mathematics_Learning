@@ -41,7 +41,7 @@
 miniprogram/
 ├── app.js / app.json / app.wxss      全局配置（底部 Tab：学习 + 我的）
 ├── project.config.json               开发者工具项目配置（appid 为游客模式）
-├── data/knowledge.js                 知识点与公式库（42 知识点 · 142 条公式）
+├── data/knowledge.js                 知识点与公式库（42 知识点 · 145 条公式）
 ├── utils/gen.js                      参数化出题引擎（42 个出题器）
 ├── utils/store.js                    本地存储（进度/错题/统计/设置）
 └── pages/

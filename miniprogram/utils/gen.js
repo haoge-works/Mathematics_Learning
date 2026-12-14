@@ -810,9 +810,14 @@ var GENERATORS = {
       var a2 = ri(2, 9), b2 = ri(2, 9);
       return { q: '(' + a2 + ' + ' + b2 + ') × 25 = ?', a: String((a2 + b2) * 25) };
     }
-    if (Math.random() < 0.5) {
+    var t5 = pick([1, 2, 3]);
+    if (t5 === 1) {
       var x3 = ri(11, 89);
       return { q: '根据加法交换律：' + x3 + ' + ' + (100 - x3) + ' = ' + (100 - x3) + ' + ○，○ = ?', a: String(x3) };
+    }
+    if (t5 === 2) {
+      var b4 = ri(3, 9), n4 = ri(2, 4), a4 = b4 * ri(2, 12);
+      return { q: '根据商不变性质：' + a4 + ' ÷ ' + b4 + ' = (' + a4 + ' × ' + n4 + ') ÷ ○，○ = ?', a: String(b4 * n4) };
     }
     var y3 = ri(2, 9);
     return { q: '25 × 4 × ' + y3 + ' = ?', a: String(100 * y3) };
@@ -846,9 +851,13 @@ var GENERATORS = {
       var eff2 = ri(2, 9) * 10, h = ri(2, 8);
       return { q: '加工 ' + (eff2 * h) + ' 个零件用了 ' + h + ' 小时，平均每小时加工多少个？', a: String(eff2) };
     }
-    var t4 = pick([1, 2, 3]);
+    var t4 = pick([1, 2, 3, 4]);
     if (t4 === 1) { var p3 = ri(2, 9), n3 = ri(2, 9); return { q: '每盒 ' + p3 + ' 元，买 ' + n3 + ' 盒一共多少元？', a: String(p3 * n3) }; }
-    if (t4 === 2) { var v3 = ri(3, 9) * 10, t5 = ri(2, 6); return { q: '每小时行 ' + v3 + ' 千米，' + t5 + ' 小时行多少千米？', a: String(v3 * t5) }; }
+    if (t4 === 2) { var v3 = ri(3, 9) * 10, t5b = ri(2, 6); return { q: '每小时行 ' + v3 + ' 千米，' + t5b + ' 小时行多少千米？', a: String(v3 * t5b) }; }
+    if (t4 === 3) {
+      var one = ri(2, 9), bei = ri(2, 9);
+      return { q: '白兔有 ' + one + ' 只，黑兔的只数是白兔的 ' + bei + ' 倍，黑兔有多少只？', a: String(one * bei) };
+    }
     var each = ri(2, 9), groups = ri(2, 9);
     return { q: '每份 ' + each + ' 个，' + groups + ' 份一共多少个？', a: String(each * groups) };
   },
