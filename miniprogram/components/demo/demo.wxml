@@ -10,7 +10,7 @@
       <view class="cap">{{d.a}} 个{{d.label}} 加上 {{d.b}} 个{{d.label}}</view>
     </view>
     <view class="arrow">⬇ 合起来</view>
-    <view class="sum-box"><text class="em" wx:for="{{seqArr}}" wx:key="*this"></text><text class="sum-t">{{d.a}} + {{d.b}} = {{d.sum}}（{{d.label}}）</text></view>
+    <view class="sum-box"><text class="sum-t">{{d.a}} + {{d.b}} = {{d.sum}}（{{d.label}}）</text></view>
   </view>
 
   <!-- 减法：划掉拿走的部分 -->
@@ -179,7 +179,7 @@
         <view class="vcell {{c.pt ? 'v-pt' : ''}}" wx:for="{{item}}" wx:for-item="c" wx:key="index">{{c.ch}}</view>
       </view>
       <view class="vline"></view>
-      <view class="v-note">小数点对齐 = 数位对齐</view>
+      <view class="v-note">{{d.note}}</view>
     </view>
   </view>
 
@@ -204,7 +204,7 @@
   <view wx:if="{{d.type === 'divstep'}}" class="blk">
     <view class="vcol">
       <view class="vrow vs-head">
-        <view class="vcell v-hcell" wx:for="{{d.digits}}" wx:key="index">十位/个位</view>
+        <view class="vcell v-hcell" wx:for="{{d.head}}" wx:key="index">{{item.ch}}</view>
       </view>
       <view class="qrow">
         <view class="dcell q-c {{item.ch ? 'q-on' : ''}}" wx:for="{{d.qRow}}" wx:key="index">{{item.ch}}</view>
@@ -260,7 +260,7 @@
       <view class="beam"></view>
       <view class="pan">{{d.right}}</view>
     </view>
-    <view class="cap">天平两边同时减去同一个数，仍然平衡</view>
+    <view class="cap">{{d.note}}</view>
   </view>
 
   <!-- 面积格子图 -->
@@ -310,8 +310,10 @@
       </view>
       <view class="cr-lab">r = {{d.r}}</view>
       <view class="cr-lab">d = 2r = {{2 * d.r}}</view>
-      <view class="cr-lab">C = 2πr ≈ {{d.size / 2}} × 2 × 3.14</view>
+      <view class="cr-lab" wx:if="{{!d.area}}">C = 2πr ≈ {{d.size / 2}} × 2 × 3.14</view>
+      <view class="cr-lab" wx:if="{{d.area}}">S = πr² ≈ 3.14 × {{d.r}} × {{d.r}} = {{d.areaVal}}</view>
     </view>
+    <view class="cap" wx:if="{{d.area}}">半径 r 的圆，面积就是 πr²</view>
   </view>
 
   <!-- 百分格 -->
@@ -375,6 +377,34 @@
     <view class="cap">相向而行：总路程 = 速度和 × 时间</view>
   </view>
 
+  <!-- 三角形内角和 -->
+  <view wx:if="{{d.type === 'triAngle'}}" class="blk">
+    <view class="tri-wrap" style="width:{{d.W}}rpx;height:{{d.H}}rpx">
+      <view class="tri-shape" style="clip-path:{{d.poly}};-webkit-clip-path:{{d.poly}}"></view>
+      <text class="tri-angle ta-top" style="left:{{d.apex}}%">{{d.a}}°</text>
+      <text class="tri-angle ta-left">{{d.b}}°</text>
+      <text class="tri-angle ta-right">{{d.c}}°</text>
+    </view>
+    <view class="sum-t">{{d.a}}° + {{d.b}}° + {{d.c}}° = {{d.sum}}°</view>
+    <view class="angle-strip">
+      <view class="as-seg {{item.cls}}" wx:for="{{d.segs}}" wx:key="index" style="width:{{item.v / 180 * 100}}%">{{item.v}}°</view>
+    </view>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 环形面积 -->
+  <view wx:if="{{d.type === 'ring'}}" class="blk">
+    <view class="ring-wrap">
+      <view class="ring-outer" style="width:{{d.outer}}rpx;height:{{d.outer}}rpx">
+        <view class="ring-inner" style="width:{{d.inner}}rpx;height:{{d.inner}}rpx"></view>
+      </view>
+      <text class="ring-tag tag-R">R = {{d.R}}</text>
+      <text class="ring-tag tag-r">r = {{d.r}}</text>
+    </view>
+    <view class="sum-t">S环 = π(R²−r²) = 3.14 × ({{d.R}}² − {{d.r}}²) = {{d.area}} 平方厘米</view>
+    <view class="cap">外圆面积减去内圆面积，剩下的黄色部分就是环形</view>
+  </view>
+
   <!-- 加减混合：公交车上客 -->
   <view wx:if="{{d.type === 'mixstep'}}" class="blk">
     <view class="bus-lane">
@@ -418,5 +448,301 @@
     <view class="arrow">⬇ 再算剩下的</view>
     <view class="sum-t">{{d.outer}} − {{d.pin}} = {{d.final}}</view>
     <view class="cap">有括号，括号里最优先；先把括号算成一个数</view>
+  </view>
+
+  <!-- 单位换算阶梯 -->
+  <view wx:if="{{d.type === 'convert'}}" class="blk">
+    <view class="cv-list">
+      <view class="cv-step" wx:for="{{d.steps}}" wx:key="index">
+        <text class="cv-box">{{item.a}}</text>
+        <text class="cv-op">{{item.k}}</text>
+        <text class="cv-box cv-to">{{item.b}}</text>
+      </view>
+    </view>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 年月日 -->
+  <view wx:if="{{d.type === 'months'}}" class="blk">
+    <view class="mo-grid">
+      <view class="mo-cell {{item.big ? 'mo-big' : ''}} {{item.feb ? 'mo-feb' : ''}}" wx:for="{{d.months}}" wx:key="m">
+        <view class="mo-name">{{item.m}}月</view>
+        <view class="mo-days">{{item.days}}天</view>
+      </view>
+    </view>
+    <view class="cap">{{d.capText}}</view>
+    <view class="sum-t">{{d.leap ? '闰年' : '平年'}}全年 {{d.total}} 天</view>
+  </view>
+
+  <!-- 经过时间 -->
+  <view wx:if="{{d.type === 'timeline'}}" class="blk">
+    <view class="tl-row">
+      <view class="tl-point">
+        <view class="tl-dot"></view>
+        <view class="tl-lab">{{d.start}}</view>
+      </view>
+      <view class="tl-bar"><text class="tl-dur">{{d.dur}}</text></view>
+      <view class="tl-point">
+        <view class="tl-dot tl-end"></view>
+        <view class="tl-lab">{{d.end}}</view>
+      </view>
+    </view>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 三个量的关系 -->
+  <view wx:if="{{d.type === 'triad'}}" class="blk">
+    <view class="triad">
+      <view class="triad-top">
+        <view class="triad-name">{{d.result}}</view>
+        <view class="triad-val">{{d.resv}}</view>
+      </view>
+      <view class="triad-mid">
+        <view class="triad-side"><view class="triad-name">{{d.left}}</view><view class="triad-val">{{d.lv}}</view></view>
+        <text class="triad-op">{{d.op}}</text>
+        <view class="triad-side"><view class="triad-name">{{d.right}}</view><view class="triad-val">{{d.rv}}</view></view>
+      </view>
+    </view>
+    <view class="sum-t">{{d.main}}</view>
+    <view class="cap">反过来算：{{d.inv1}}；{{d.inv2}}</view>
+  </view>
+
+  <!-- 运算定律 -->
+  <view wx:if="{{d.type === 'law'}}" class="blk">
+    <block wx:if="{{d.kind === 'commute'}}">
+      <view class="law-line"><text class="law-chip">{{d.a}}</text><text class="law-op">{{d.op}}</text><text class="law-chip">{{d.b}}</text></view>
+      <view class="law-arrow">↙ 交换位置 ↙</view>
+      <view class="law-line"><text class="law-chip">{{d.b}}</text><text class="law-op">{{d.op}}</text><text class="law-chip">{{d.a}}</text></view>
+      <view class="cap">交换两个数的位置，结果不变</view>
+    </block>
+    <block wx:elif="{{d.kind === 'assoc'}}">
+      <view class="law-line"><text class="law-par">(</text><text class="law-chip">{{d.a}}</text><text class="law-op">{{d.op}}</text><text class="law-chip">{{d.b}}</text><text class="law-par">)</text><text class="law-op">{{d.op}}</text><text class="law-chip">{{d.c}}</text></view>
+      <view class="law-arrow">↙ 换一种分组 ↙</view>
+      <view class="law-line"><text class="law-chip">{{d.a}}</text><text class="law-op">{{d.op}}</text><text class="law-par">(</text><text class="law-chip">{{d.b}}</text><text class="law-op">{{d.op}}</text><text class="law-chip">{{d.c}}</text><text class="law-par">)</text></view>
+      <view class="cap">先算前两个或先算后两个，结果不变</view>
+    </block>
+    <block wx:else>
+      <view class="law-model">
+        <view class="law-rect" style="width:{{d.dW}}rpx;height:{{d.dH}}rpx">
+          <view class="law-part" style="width:{{d.wa}}rpx;background-size:{{d.unit}}rpx {{d.unit}}rpx">
+            <text class="law-part-t">{{d.a}} × {{d.c}} = {{d.areaA}}</text>
+          </view>
+          <view class="law-part law-part2" style="width:{{d.wb}}rpx;background-size:{{d.unit}}rpx {{d.unit}}rpx">
+            <text class="law-part-t">{{d.b}} × {{d.c}} = {{d.areaB}}</text>
+          </view>
+        </view>
+        <view class="law-dim-y">
+          <text>宽</text>
+          <text class="law-dim-n">{{d.c}}</text>
+        </view>
+      </view>
+      <view class="law-dim-x" style="width:{{d.dW}}rpx">长 {{d.a}} + {{d.b}} = {{d.a + d.b}}</view>
+      <view class="cap">整块面积 = ({{d.a}} + {{d.b}}) × {{d.c}} = {{d.total}}；切开后 = {{d.areaA}} + {{d.areaB}} = {{d.total}}，所以可以分开乘再相加</view>
+    </block>
+    <view class="sum-t">{{d.formula}}</view>
+  </view>
+
+  <!-- 多边形面积 -->
+  <view wx:if="{{d.type === 'polyarea'}}" class="blk">
+    <view class="pa-wrap" style="width:{{d.W + 80}}px;height:{{d.H + 60}}px">
+      <view class="pa-shape pa-{{d.shape}}" style="width:{{d.W}}px;height:{{d.H}}px"></view>
+      <view class="pa-base" style="width:{{d.W}}px;left:40px;top:{{d.H + 22}}px">{{d.shape === 'trap' ? '下底 ' + d.b : '底 ' + d.b}}</view>
+      <view class="pa-h">高 {{d.h}}</view>
+      <view wx:if="{{d.shape === 'trap'}}" class="pa-top">上底 {{d.b2}}</view>
+    </view>
+    <view class="sum-t">{{d.formula}}</view>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 长方体展开图 -->
+  <view wx:if="{{d.type === 'box'}}" class="blk">
+    <view class="box-faces">
+      <view class="box-face" wx:for="{{d.faces}}" wx:key="n">
+        <view class="bf-rect" style="width:{{item.w * 22}}rpx;height:{{item.h * 22}}rpx"></view>
+        <view class="bf-name">{{item.n}}：{{item.w}} × {{item.h}} = {{item.s}}</view>
+      </view>
+    </view>
+    <view class="cap">长方体有 6 个面，相对的面完全相同，所以要 × 2</view>
+    <view class="sum-t">S = 2 × ({{d.a}}×{{d.b}} + {{d.a}}×{{d.h}} + {{d.b}}×{{d.h}}) = {{d.S}}</view>
+    <view class="cap">体积 V = {{d.a}} × {{d.b}} × {{d.h}} = {{d.V}}</view>
+  </view>
+
+  <!-- 分数分类与性质 -->
+  <view wx:if="{{d.type === 'fracclass'}}" class="blk">
+    <block wx:if="{{d.mode === 'types'}}">
+      <view class="fc-types">
+        <view class="fc-item" wx:for="{{d.items}}" wx:key="lab">
+          <view class="fc-lab">{{item.lab}}</view>
+          <view class="fc-segs">
+            <view class="fc-seg" wx:for="{{item.segs}}" wx:key="index" wx:for-item="sg">
+              <view class="fc-cell {{c ? 'fc-on' : ''}}" wx:for="{{sg.cells}}" wx:key="index" wx:for-item="c"></view>
+            </view>
+          </view>
+          <view class="fc-note">{{item.note}}</view>
+        </view>
+      </view>
+      <view class="cap">分子小于分母是真分数；分子大于或等于分母是假分数；假分数可以写成带分数</view>
+    </block>
+    <block wx:else>
+      <view class="fc-row" wx:for="{{d.rows}}" wx:key="index">
+        <view class="fc-lab">{{d.labs[index]}}</view>
+        <view class="fc-bar">
+          <view class="fc-cell {{c ? 'fc-on' : ''}}" wx:for="{{item.cells}}" wx:key="index" wx:for-item="c"></view>
+        </view>
+      </view>
+      <view class="cap">{{d.note}}</view>
+    </block>
+  </view>
+
+  <!-- 分数除法：乘倒数 -->
+  <view wx:if="{{d.type === 'recip'}}" class="blk">
+    <view class="rc-row">
+      <view class="rc-frac"><view class="rc-n">{{d.a}}</view><view class="rc-line"></view><view class="rc-d">{{d.b}}</view></view>
+      <view class="rc-op">÷</view>
+      <view class="rc-frac"><view class="rc-n">{{d.c}}</view><view class="rc-line"></view><view class="rc-d">{{d.d}}</view></view>
+      <view class="rc-arrow">→ 变 ×</view>
+    </view>
+    <view class="rc-row">
+      <view class="rc-frac"><view class="rc-n">{{d.a}}</view><view class="rc-line"></view><view class="rc-d">{{d.b}}</view></view>
+      <view class="rc-op">×</view>
+      <view class="rc-frac rc-flip"><view class="rc-n">{{d.d}}</view><view class="rc-line"></view><view class="rc-d">{{d.c}}</view></view>
+    </view>
+    <view class="sum-t" wx:if="{{d.result}}">= {{d.result}}</view>
+    <view class="cap">除以一个分数，等于乘它的倒数（分子分母交换）</view>
+  </view>
+
+  <!-- 植树问题 -->
+  <view wx:if="{{d.type === 'trees'}}" class="blk">
+    <view class="tree-line">
+      <view class="tree-slot" wx:for="{{d.slots}}" wx:key="index">
+        <text class="tree-em" wx:if="{{item.planted}}">🌳</text>
+        <text class="tree-gap" wx:else>·</text>
+      </view>
+    </view>
+    <view class="cap">{{d.capText}}</view>
+    <view class="sum-t">{{d.formula}} = {{d.count}} 棵</view>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 和差倍：线段图 -->
+  <view wx:if="{{d.type === 'segment'}}" class="blk">
+    <view class="seg-wrap">
+      <view class="seg-row">
+        <view class="seg-name">小数</view>
+        <view class="seg-bar seg-small" style="width:{{d.wSmall}}%">
+          <view class="seg-part sp-same" style="flex:1"><text class="seg-part-t">{{d.small}}</text></view>
+        </view>
+      </view>
+      <view class="seg-row">
+        <view class="seg-name">大数</view>
+        <view class="seg-bar seg-big" style="width:{{d.wBig}}%">
+          <view class="seg-part {{item.cls}} {{item.div ? 'sp-div' : ''}}" wx:for="{{d.bigParts}}" wx:key="index" style="flex:{{item.u}}">
+            <text class="seg-part-t" wx:if="{{item.lab}}">{{item.lab}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="seg-diffrow" wx:if="{{d.showDiff}}">
+        <view class="seg-diff" style="margin-left:{{d.diffFrom}}%;width:{{d.diffW}}%">
+          <view class="seg-bracket"></view>
+          <text class="seg-diff-lab">差 {{d.diff}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="cap">{{d.capText}}</view>
+    <view class="sum-t">{{d.formula}}</view>
+  </view>
+
+  <!-- 盈亏问题 -->
+  <view wx:if="{{d.type === 'profitloss'}}" class="blk">
+    <view class="pl-row" wx:for="{{d.rows}}" wx:key="label">
+      <view class="pl-lab">{{item.label}}</view>
+      <view class="pl-badge {{item.sign === '+' ? 'pl-plus' : 'pl-minus'}}">{{item.sign === '+' ? '多 ' : '少 '}}{{item.amount}} 个</view>
+    </view>
+    <view class="sum-t">{{d.formula}}</view>
+    <view class="cap">人数 = {{d.people}} 人，物品总数 = {{d.total}} 个</view>
+  </view>
+
+  <!-- 追及 / 流水 -->
+  <view wx:if="{{d.type === 'travel'}}" class="blk">
+    <block wx:if="{{d.mode === 'chase'}}">
+      <view class="tv-road">
+        <view class="tv-car tv-front">🚗 {{d.v2}} km/h</view>
+        <view class="tv-gap">相距 {{d.gap}} 千米</view>
+        <view class="tv-car tv-back">🚙 {{d.v1}} km/h</view>
+      </view>
+      <view class="cap">同向而行，快的追慢的：追及距离 = 速度差 × 时间</view>
+    </block>
+    <block wx:else>
+      <view class="tv-river">
+        <view class="tv-boat">⛵</view>
+        <view class="tv-arrow tv-down">顺水 {{d.down}} km/h →</view>
+        <view class="tv-arrow tv-up">← 逆水 {{d.up}} km/h</view>
+      </view>
+      <view class="cap">静水速度 {{d.still}}，水流速度 {{d.cur}}</view>
+    </block>
+    <view class="sum-t">{{d.formula}}</view>
+  </view>
+
+  <!-- 运算顺序 -->
+  <view wx:if="{{d.type === 'order'}}" class="blk">
+    <view class="od-expr">
+      <text class="od-t {{d.first === 'op1' ? 'od-hi' : ''}}">{{d.left}} {{d.op1}}</text>
+      <text class="od-t {{d.first === 'op2' ? 'od-hi' : ''}}">{{d.mid}} {{d.op2}} {{d.right}}</text>
+    </view>
+    <view class="arrow">⬇ 先算高亮的部分</view>
+    <view class="sum-t">= {{d.total}}</view>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 圆柱三视图 -->
+  <view wx:if="{{d.type === 'cylinder'}}" class="blk">
+    <block wx:if="{{d.mode === 'lateral'}}">
+      <view class="cy-lateral">
+        <view class="cy-unroll" style="width:{{d.circ * 16}}rpx;height:{{d.h * 16}}rpx">侧面展开</view>
+      </view>
+      <view class="cap">沿高剪开，侧面展开是一个长方形：长 = 底面周长 {{d.circ}}，宽 = 高 {{d.h}}</view>
+      <view class="sum-t">S侧 = 2πrh = 2 × 3.14 × {{d.r}} × {{d.h}} = {{d.lateral}}</view>
+    </block>
+    <block wx:elif="{{d.mode === 'surface'}}">
+      <view class="cy-net">
+        <view class="cy-circle" style="width:{{d.r * 30}}rpx;height:{{d.r * 30}}rpx"></view>
+        <view class="cy-unroll" style="width:{{d.circ * 12}}rpx;height:{{d.h * 12}}rpx">侧面</view>
+        <view class="cy-circle" style="width:{{d.r * 30}}rpx;height:{{d.r * 30}}rpx"></view>
+      </view>
+      <view class="cap">上下两个圆底 + 一个长方形侧面</view>
+      <view class="sum-t">S表 = 侧面积 + 2 × 底面积 = {{d.lateral}} + 2 × {{d.base}} = {{d.surface}}</view>
+    </block>
+    <block wx:else>
+      <view class="cy-body">
+        <view class="cy-top"></view>
+        <view class="cy-tube" style="height:{{d.h * 20}}rpx;width:{{d.r * 60}}rpx"></view>
+      </view>
+      <view class="cap">圆柱体积 = 底面积 × 高</view>
+      <view class="sum-t">V = πr²h = 3.14 × {{d.r}}² × {{d.h}} = {{d.volume}}</view>
+    </block>
+    <view class="cap">{{d.note}}</view>
+  </view>
+
+  <!-- 规则要点卡 -->
+  <view wx:if="{{d.type === 'rule'}}" class="blk">
+    <view class="rl-title">{{d.title}}</view>
+    <view class="rl-point" wx:for="{{d.points}}" wx:key="*this"><text class="rl-idx">{{index + 1}}</text><text class="rl-text">{{item}}</text></view>
+    <view class="rl-example"><text class="rl-elab">{{d.exampleLabel}}</text><text class="rl-eval">{{d.example}}</text></view>
+  </view>
+
+  <!-- 三位数乘两位数：两层积 -->
+  <view wx:if="{{d.type === 'mul2'}}" class="blk">
+    <view class="vcol">
+      <view class="vrow vs-head"><view class="vcell v-hcell" wx:for="{{d.head}}" wx:key="index">{{item.ch}}</view></view>
+      <view class="vrow"><view class="vcell" wx:for="{{d.aRow}}" wx:key="index">{{item.ch}}</view></view>
+      <view class="vrow"><view class="vcell vs-op">×</view><view class="vcell" wx:for="{{d.bRow}}" wx:key="index">{{item.ch}}</view></view>
+      <view class="vline"></view>
+      <view class="vrow vs-res"><view class="vcell" wx:for="{{d.p1Row}}" wx:key="index">{{item.ch}}</view></view>
+      <view class="vrow"><view class="vcell" wx:for="{{d.p2Row}}" wx:key="index">{{item.ch}}</view></view>
+      <view class="vline"></view>
+      <view class="vrow vs-res"><view class="vcell" wx:for="{{d.resRow}}" wx:key="index">{{item.ch}}</view></view>
+    </view>
+    <view class="vs-steps"><view class="vs-step" wx:for="{{d.steps}}" wx:key="*this">{{item}}</view></view>
+    <view class="sum-t">{{d.ans}}</view>
   </view>
 </view>

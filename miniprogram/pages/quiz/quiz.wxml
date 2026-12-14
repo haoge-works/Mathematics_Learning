@@ -77,7 +77,7 @@
       <view class="result-emoji">{{correct >= 8 ? '🎉' : (correct >= 6 ? '👍' : '💪')}}</view>
       <view class="result-title">{{correct >= 8 ? '太棒了！' : (correct >= 6 ? '不错哦！' : '继续加油！')}}</view>
       <view class="result-score">{{levelName}} · 答对 {{correct}} / {{total}} 题</view>
-      <view wx:if="{{passedNow}}" class="result-pass">🔓 本知识点已通关，新关卡解锁！</view>
+      <view wx:if="{{passedNow}}" class="result-pass">{{lockOn ? '🔓 本知识点已通关，新关卡解锁！' : '🎉 本知识点已通关！'}}</view>
       <view wx:if="{{correct < 8 && lv >= 2}}" class="result-tip">这一档有点难？去基础篇再巩固一下基本功。</view>
       <view wx:if="{{correct >= 8 && lv === 1}}" class="result-tip">基础篇满分没问题？去挑战篇试试身手！</view>
       <view wx:if="{{correct >= 8 && lv === 2}}" class="result-tip">挑战篇也难不倒你？竞赛篇等你来战！🏆</view>

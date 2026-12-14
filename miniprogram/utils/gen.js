@@ -141,8 +141,9 @@ var GENERATORS = {
       var y6 = ri(1, 5), y7 = ri(1, 10 - y6);
       return { q: '买一个文具盒用 ' + y6 + ' 元，一本本子用 ' + y7 + ' 元，一共用了多少元？', a: String(y6 + y7) };
     }
-    var k = pick([1, 2]);
+    var k = pick([1, 2, 3]);
     if (k === 1) return { q: '1 元 = ? 角', a: '10' };
+    if (k === 3) { var yf = ri(2, 9); return { q: yf + ' 元 = ? 分', a: String(yf * 100) }; }
     var jg = ri(2, 9);
     return { q: (jg * 10) + ' 角 = ? 元', a: String(jg) };
   },
@@ -203,9 +204,10 @@ var GENERATORS = {
     return { q: (bb * cc) + ' ÷ ' + bb + ' = ?', a: String(cc) };
   },
   unitLen: function (lv) {
-    if (lv === 3) { // 三单位复合
-      var t = pick([1, 2]);
+    if (lv === 3) { // 三单位复合 / 千米
+      var t = pick([1, 2, 3]);
       if (t === 1) { var m = ri(1, 3), dm = ri(1, 9), cm = ri(1, 9); return { q: m + ' 米 ' + dm + ' 分米 ' + cm + ' 厘米 = ? 厘米', a: String(m * 100 + dm * 10 + cm) }; }
+      if (t === 3) { var km = ri(2, 9); return { q: km + ' 千米 = ? 米', a: String(km * 1000) }; }
       var m2 = ri(1, 4), dm2 = ri(1, 9);
       return { q: m2 + ' 米 ' + dm2 + ' 分米 = ? 分米', a: String(m2 * 10 + dm2) };
     }
@@ -324,7 +326,8 @@ var GENERATORS = {
       if (n1 === n2) n2 = n1 + 1 <= dd - 1 ? n1 + 1 : n1 - 1;
       var s = n1 + n2;
       if (s <= dd) return { q: n1 + '/' + dd + ' + ' + n2 + '/' + dd + ' = ?（输入如 3/5）', a: frac(s, dd) };
-      return { q: n1 + '/' + dd + ' − ' + n2 + '/' + dd + ' = ?（输入如 3/5）', a: frac(Math.abs(n1 - n2), dd) };
+      var hi = Math.max(n1, n2), lo = Math.min(n1, n2);
+      return { q: hi + '/' + dd + ' − ' + lo + '/' + dd + ' = ?（输入如 3/5）', a: frac(hi - lo, dd) };
     }
     if (Math.random() < 0.5) {
       var b2 = ri(1, dd - 2), c2 = ri(1, dd - b2);
@@ -345,9 +348,17 @@ var GENERATORS = {
       if (t2 === 1) { var h2 = ri(1, 3), m2 = pick([15, 30, 45]); return { q: h2 + ' 时 ' + m2 + ' 分 = ? 分', a: String(h2 * 60 + m2) }; }
       var mm2 = ri(2, 9); return { q: mm2 + ' 分 = ? 秒', a: String(mm2 * 60) };
     }
-    var k = ri(1, 3);
+    var k = ri(1, 4);
     if (k === 1) { var h3 = ri(2, 9); return { q: h3 + ' 时 = ? 分', a: String(h3 * 60) }; }
     if (k === 2) { var m3 = ri(2, 9) * 60; return { q: m3 + ' 分 = ? 时', a: String(m3 / 60) }; }
+    if (k === 4) {
+      var t4 = pick([1, 2, 3, 4, 5]);
+      if (t4 === 1) return { q: '平年有多少天？', a: '365' };
+      if (t4 === 2) return { q: '闰年有多少天？', a: '366' };
+      if (t4 === 3) return { q: '闰年 2 月有多少天？', a: '29' };
+      if (t4 === 4) return { q: '1 时 = ? 秒', a: '3600' };
+      return { q: '一年有几个大月（31 天）？', a: '7' };
+    }
     var h4 = ri(1, 5), m4 = ri(1, 11) * 5;
     return { q: h4 + ' 时 ' + m4 + ' 分 = ? 分', a: String(h4 * 60 + m4) };
   },
@@ -540,6 +551,14 @@ var GENERATORS = {
       if (Math.random() < 0.5 && na > nb) return { q: a + '/' + da + ' − ' + b + '/' + db + ' = ?（输入如 3/5，化到最简）', a: frac(na - nb, L2) };
       return { q: a + '/' + da + ' + ' + b + '/' + db + ' = ?（输入如 3/5，化到最简）', a: frac(na + nb, L2) };
     }
+    if (Math.random() < 0.25) { // 带分数化假分数
+      var whole = ri(1, 4), fn = ri(1, 5), fd = fn + ri(1, 5);
+      return { q: '把带分数 ' + whole + '又' + fn + '/' + fd + ' 化成假分数（输入如 7/3，能约分要约分）', a: frac(whole * fd + fn, fd) };
+    }
+    if (Math.random() < 0.2) { // 分数的基本性质
+      var bn = ri(1, 4), bd = bn + ri(1, 3), mul = ri(2, 4);
+      return { q: bn + '/' + bd + ' = ○/' + (bd * mul) + '，○ = ?', a: String(bn * mul) };
+    }
     var qs = [[1, 2, 1, 3], [1, 2, 1, 5], [1, 3, 1, 4], [1, 2, 3, 10], [2, 5, 1, 10], [1, 4, 1, 6], [1, 3, 1, 6], [1, 2, 1, 8]];
     var q3 = pick(qs), a2 = q3[0], da2 = q3[1], b2 = q3[2], db2 = q3[3];
     var L3 = lcm(da2, db2), na2 = a2 * L3 / da2, nb2 = b2 * L3 / db2;
@@ -588,6 +607,10 @@ var GENERATORS = {
       var g1 = coprimeFrac(), g2 = coprimeFrac();
       return { q: g1[0] + '/' + g1[1] + ' × ' + g2[0] + '/' + g2[1] + ' = ?（输入如 3/5，化到最简）', a: frac(g1[0] * g2[0], g1[1] * g2[1]) };
     }
+    if (Math.random() < 0.4) { // 分数乘整数
+      var fi = coprimeFrac(), ni = ri(2, 6);
+      return { q: fi[0] + '/' + fi[1] + ' × ' + ni + ' = ?（输入如 3/5，能约分要化到最简）', a: frac(fi[0] * ni, fi[1]) };
+    }
     var f4 = coprimeFrac(), f5 = coprimeFrac();
     return { q: f4[0] + '/' + f4[1] + ' × ' + f5[0] + '/' + f5[1] + ' = ?（输入如 3/5，可约分要化到最简）', a: frac(f4[0] * f5[0], f4[1] * f5[1]) };
   },
@@ -616,11 +639,17 @@ var GENERATORS = {
       var g2 = ri(2, 9), total2 = (x2 + y2) * g2;
       return { q: '把 ' + total2 + ' 按 ' + x2 + ' : ' + y2 + ' 分成两部分，较大的一份是多少？', a: String(g2 * Math.max(x2, y2)) };
     }
-    var gg = ri(2, 9), x3 = ri(1, 9), y3 = ri(1, 9); if (x3 === y3) y3 = x3 === 9 ? 1 : x3 + 1;
+    var pairs = [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 3], [2, 5], [2, 7], [3, 4], [3, 5], [3, 7], [4, 5], [4, 7], [5, 6], [5, 7], [6, 7], [2, 9], [3, 8], [4, 9], [5, 8], [7, 9]];
+    var pr = pick(pairs), gg = ri(2, 9);
+    var x3 = pr[0], y3 = pr[1];
     return { q: '化简比：' + (gg * x3) + ' : ' + (gg * y3) + ' = ?（输入如 2:3）', a: x3 + ':' + y3 };
   },
   circle: function (lv) {
-    if (lv === 3) { // 正方形内最大圆
+    if (lv === 3) { // 环形面积 / 正方形内最大圆
+      if (Math.random() < 0.5) {
+        var R0 = ri(3, 8), r0 = ri(1, R0 - 1);
+        return { q: '环形外圆半径 R = ' + R0 + ' 厘米，内圆半径 r = ' + r0 + ' 厘米，环形面积是多少平方厘米？（π 取 3.14）', a: String(round2(3.14 * (R0 * R0 - r0 * r0))), method: 'S = π(R²−r²) = 3.14 × (' + (R0 * R0) + ' − ' + (r0 * r0) + ')' };
+      }
       var side = ri(2, 7) * 2, r = side / 2;
       return { q: '边长 ' + side + ' 厘米的正方形里画一个最大的圆，这个圆的面积是多少平方厘米？（π 取 3.14）', a: String(round2(3.14 * r * r)), method: '最大的圆直径 = 正方形边长 → r = ' + r + ' 厘米' };
     }
@@ -692,9 +721,20 @@ var GENERATORS = {
       var len = ri(4, 30), gap = ri(2, 10); if (len % gap) len = gap * ri(3, 15);
       return { q: '在周长 ' + len + ' 米的圆形花坛边栽树，每 ' + gap + ' 米栽一棵，一共栽多少棵？（环形）', a: String(len / gap), method: '环形栽树：棵数 = 间隔数 = 周长 ÷ 间距' };
     }
-    if (lv === 2) { // 相遇问题
-      var v1 = ri(3, 8) * 10, v2 = ri(3, 8) * 10, tt = ri(2, 5);
-      return { q: '甲、乙两车同时从两地相向而行，甲车每小时行 ' + v1 + ' 千米，乙车每小时行 ' + v2 + ' 千米，' + tt + ' 小时后相遇，两地相距多少千米？', a: String((v1 + v2) * tt) };
+    if (lv === 2) { // 相遇 / 只栽一端 / 两端都不栽
+      var t2 = pick([1, 2, 3]);
+      if (t2 === 1) {
+        var v1 = ri(3, 8) * 10, v2 = ri(3, 8) * 10, tt = ri(2, 5);
+        return { q: '甲、乙两车同时从两地相向而行，甲车每小时行 ' + v1 + ' 千米，乙车每小时行 ' + v2 + ' 千米，' + tt + ' 小时后相遇，两地相距多少千米？', a: String((v1 + v2) * tt) };
+      }
+      if (t2 === 2) {
+        var len = ri(4, 30), gap = ri(2, 10);
+        if (len % gap) len = gap * ri(2, 15);
+        return { q: '一条路长 ' + len + ' 米，每 ' + gap + ' 米栽一棵树，只在路的一端栽，一共栽多少棵？', a: String(len / gap), method: '只栽一端：棵数 = 间隔数 = 总长 ÷ 间距' };
+      }
+      var len3 = ri(4, 30), gap3 = ri(2, 10);
+      if (len3 % gap3 !== 0 || len3 / gap3 < 3) len3 = gap3 * ri(3, 15);
+      return { q: '一条路长 ' + len3 + ' 米，每 ' + gap3 + ' 米栽一棵树，两端都不栽，一共栽多少棵？', a: String(len3 / gap3 - 1), method: '两端都不栽：棵数 = 间隔数 − 1 = 总长 ÷ 间距 − 1' };
     }
     var k = ri(1, 3);
     if (k === 1) {
@@ -707,6 +747,191 @@ var GENERATORS = {
     }
     var len2 = ri(2, 20), gap2 = ri(2, 10); if (len2 % gap2) len2 = gap2 * ri(2, 20);
     return { q: '一条路长 ' + len2 + ' 米，每 ' + gap2 + ' 米栽一棵树（两端都栽），一共栽多少棵？', a: String(len2 / gap2 + 1) };
+  },
+
+  // ---------- 新增：按公式图补充 ----------
+  areaUnit: function (lv) {
+    var u = pick([
+      { f: '平方分米', t: '平方厘米', k: 100 },
+      { f: '平方米', t: '平方分米', k: 100 },
+      { f: '平方厘米', t: '平方毫米', k: 100 }
+    ]);
+    if (lv === 3) {
+      var t = pick([1, 2, 3]);
+      if (t === 1) { var h = ri(2, 9); return { q: h + ' 公顷 = ? 平方米', a: String(h * 10000) }; }
+      if (t === 2) { var h2 = ri(2, 9); return { q: (h2 * 10000) + ' 平方米 = ? 公顷', a: String(h2) }; }
+      var m = ri(1, 5), dm = ri(1, 99);
+      return { q: m + ' 平方米 ' + dm + ' 平方分米 = ? 平方分米', a: String(m * 100 + dm) };
+    }
+    if (lv === 2) {
+      var m2 = ri(1, 5), dm2 = ri(1, 99);
+      if (Math.random() < 0.5) return { q: m2 + ' 平方米 ' + dm2 + ' 平方分米 = ? 平方分米', a: String(m2 * 100 + dm2) };
+      var dm3 = ri(1, 9), cm3 = ri(1, 99);
+      return { q: dm3 + ' 平方分米 ' + cm3 + ' 平方厘米 = ? 平方厘米', a: String(dm3 * 100 + cm3) };
+    }
+    var n = ri(2, 9), dir = Math.random() < 0.5;
+    return dir
+      ? { q: n + ' ' + u.f + ' = ? ' + u.t, a: String(n * u.k) }
+      : { q: (n * u.k) + ' ' + u.t + ' = ? ' + u.f, a: String(n) };
+  },
+  angleSum: function (lv) {
+    if (lv === 3) {
+      if (Math.random() < 0.5) {
+        var base = ri(20, 80);
+        return { q: '等腰三角形的一个底角是 ' + base + '°，顶角是多少度？', a: String(180 - 2 * base) };
+      }
+      var c = ri(10, 50) * 2;
+      return { q: '三角形中有两个角相等，第三个角是 ' + c + '°，每个相等的角是多少度？', a: String((180 - c) / 2) };
+    }
+    if (lv === 2) {
+      if (Math.random() < 0.5) {
+        var a2 = ri(20, 70);
+        return { q: '直角三角形的一个锐角是 ' + a2 + '°，另一个锐角是多少度？', a: String(90 - a2) };
+      }
+      var b2 = ri(30, 80);
+      return { q: '三角形中，∠1 = ' + b2 + '°，∠2 = ' + b2 + '°，∠3 是多少度？', a: String(180 - 2 * b2) };
+    }
+    var a3 = ri(25, 95), b3 = ri(25, 155 - a3);
+    return { q: '三角形中，∠1 = ' + a3 + '°，∠2 = ' + b3 + '°，∠3 是多少度？', a: String(180 - a3 - b3) };
+  },
+  laws: function (lv) {
+    if (lv === 3) {
+      var t = pick([1, 2, 3]);
+      if (t === 1) { var a = ri(11, 49); return { q: '用简便方法计算：99 × ' + a + ' = ?', a: String(99 * a) }; }
+      if (t === 2) { var b = ri(11, 49); return { q: '用简便方法计算：102 × ' + b + ' = ?', a: String(102 * b) }; }
+      var c = ri(11, 39);
+      return { q: '用简便方法计算：' + c + ' × 25 × 4 = ?', a: String(c * 100) };
+    }
+    if (lv === 2) {
+      if (Math.random() < 0.5) {
+        var x = ri(2, 9);
+        return { q: '125 × 8 × ' + x + ' = ?', a: String(1000 * x) };
+      }
+      var a2 = ri(2, 9), b2 = ri(2, 9);
+      return { q: '(' + a2 + ' + ' + b2 + ') × 25 = ?', a: String((a2 + b2) * 25) };
+    }
+    if (Math.random() < 0.5) {
+      var x3 = ri(11, 89);
+      return { q: '根据加法交换律：' + x3 + ' + ' + (100 - x3) + ' = ' + (100 - x3) + ' + ○，○ = ?', a: String(x3) };
+    }
+    var y3 = ri(2, 9);
+    return { q: '25 × 4 × ' + y3 + ' = ?', a: String(100 * y3) };
+  },
+  relations: function (lv) {
+    if (lv === 3) {
+      var t = pick([1, 2, 3]);
+      if (t === 1) {
+        var price = ri(3, 9), n = ri(3, 9), pay = pick([20, 50, 100]);
+        var cost = price * n;
+        if (cost >= pay) pay = cost + ri(2, 20);
+        return { q: '每支笔 ' + price + ' 元，买 ' + n + ' 支，付了 ' + pay + ' 元，应找回多少元？', a: String(pay - cost) };
+      }
+      if (t === 2) {
+        var v1 = ri(3, 9) * 10, v2 = ri(3, 9) * 10, tt = ri(2, 5);
+        return { q: '甲每小时行 ' + v1 + ' 千米，乙每小时行 ' + v2 + ' 千米，两人同时从两地相向而行，' + tt + ' 小时后相遇，两地相距多少千米？', a: String((v1 + v2) * tt) };
+      }
+      var eff = ri(3, 9) * 10, days = ri(2, 8);
+      return { q: '一台机器每小时加工 ' + eff + ' 个零件，工作 ' + days + ' 小时，一共加工多少个零件？', a: String(eff * days) };
+    }
+    if (lv === 2) {
+      var t2 = pick([1, 2, 3]);
+      if (t2 === 1) {
+        var p2 = ri(2, 9), n2 = ri(3, 9);
+        return { q: '买 ' + n2 + ' 本同样的本子一共用了 ' + (p2 * n2) + ' 元，每本多少元？', a: String(p2) };
+      }
+      if (t2 === 2) {
+        var v = ri(4, 9) * 10, t3 = ri(2, 6);
+        return { q: '汽车 ' + t3 + ' 小时行了 ' + (v * t3) + ' 千米，平均每小时行多少千米？', a: String(v) };
+      }
+      var eff2 = ri(2, 9) * 10, h = ri(2, 8);
+      return { q: '加工 ' + (eff2 * h) + ' 个零件用了 ' + h + ' 小时，平均每小时加工多少个？', a: String(eff2) };
+    }
+    var t4 = pick([1, 2, 3]);
+    if (t4 === 1) { var p3 = ri(2, 9), n3 = ri(2, 9); return { q: '每盒 ' + p3 + ' 元，买 ' + n3 + ' 盒一共多少元？', a: String(p3 * n3) }; }
+    if (t4 === 2) { var v3 = ri(3, 9) * 10, t5 = ri(2, 6); return { q: '每小时行 ' + v3 + ' 千米，' + t5 + ' 小时行多少千米？', a: String(v3 * t5) }; }
+    var each = ri(2, 9), groups = ri(2, 9);
+    return { q: '每份 ' + each + ' 个，' + groups + ' 份一共多少个？', a: String(each * groups) };
+  },
+  volumeUnit: function (lv) {
+    if (lv === 3) {
+      var t = pick([1, 2, 3]);
+      if (t === 1) { var n = ri(1, 9); return { q: '一个水箱的容积是 ' + n + ' 立方米，合多少升？', a: String(n * 1000) }; }
+      if (t === 2) { var m = ri(1, 9); return { q: m + ' 升 = ? 立方分米', a: String(m) }; }
+      var l = ri(1, 5), ml = ri(1, 99);
+      return { q: l + ' 升 ' + ml + ' 毫升 = ? 毫升', a: String(l * 1000 + ml) };
+    }
+    if (lv === 2) {
+      var t2 = pick([1, 2, 3]);
+      if (t2 === 1) { var l2 = ri(2, 9); return { q: l2 + ' 升 = ? 毫升', a: String(l2 * 1000) }; }
+      if (t2 === 2) { var d2 = ri(2, 9); return { q: (d2 * 1000) + ' 立方厘米 = ? 立方分米', a: String(d2) }; }
+      var m2 = ri(2, 5);
+      return { q: m2 + ' 立方米 = ? 立方分米', a: String(m2 * 1000) };
+    }
+    if (Math.random() < 0.5) {
+      var a = ri(2, 9);
+      return { q: a + ' 立方分米 = ? 立方厘米', a: String(a * 1000) };
+    }
+    var b = ri(2, 9);
+    return { q: (b * 1000) + ' 毫升 = ? 升', a: String(b) };
+  },
+  sumDiff: function (lv) {
+    if (lv === 3) {
+      var k = ri(2, 9), n = ri(2, 5);
+      var big = k * n, diff = big - k;
+      if (Math.random() < 0.5) return { q: '两个数的差是 ' + diff + '，大数是小数的 ' + n + ' 倍，小数是多少？', a: String(k) };
+      return { q: '两个数的差是 ' + diff + '，大数是小数的 ' + n + ' 倍，大数是多少？', a: String(big) };
+    }
+    if (lv === 2) {
+      var k2 = ri(2, 9), n2 = ri(2, 5);
+      var big2 = k2 * n2, sum2 = k2 + big2;
+      if (Math.random() < 0.5) return { q: '两个数的和是 ' + sum2 + '，大数是小数的 ' + n2 + ' 倍，小数是多少？', a: String(k2) };
+      return { q: '两个数的和是 ' + sum2 + '，大数是小数的 ' + n2 + ' 倍，大数是多少？', a: String(big2) };
+    }
+    var small = ri(3, 20), d = ri(2, 20);
+    var big3 = small + d, sum3 = small + big3;
+    if (Math.random() < 0.5) return { q: '两个数的和是 ' + sum3 + '，差是 ' + d + '，大数是多少？', a: String(big3) };
+    return { q: '两个数的和是 ' + sum3 + '，差是 ' + d + '，小数是多少？', a: String(small) };
+  },
+  profitLoss: function (lv) {
+    var n = ri(3, 12);
+    if (lv === 3) {
+      var p1 = ri(2, 6), p2 = p1 + ri(1, 3);
+      var d1 = ri(2, 6), d2 = d1 + n * (p2 - p1);
+      if (Math.random() < 0.5) return { q: '分苹果：每人分 ' + p1 + ' 个，少 ' + d1 + ' 个；每人分 ' + p2 + ' 个，少 ' + d2 + ' 个。一共有多少人？', a: String(n), method: '(大亏−小亏)÷(两次每人分的差) = (' + d2 + '−' + d1 + ')÷(' + p2 + '−' + p1 + ') = ' + n };
+      return { q: '分苹果：每人分 ' + p1 + ' 个，少 ' + d1 + ' 个；每人分 ' + p2 + ' 个，少 ' + d2 + ' 个。一共有多少个苹果？', a: String(n * p1 - d1) };
+    }
+    if (lv === 2) {
+      var a1 = ri(2, 5), a2 = a1 + ri(1, 3);
+      var s2 = ri(2, 12), s1 = s2 + n * (a2 - a1);
+      if (Math.random() < 0.5) return { q: '分铅笔：每人分 ' + a1 + ' 支，多 ' + s1 + ' 支；每人分 ' + a2 + ' 支，多 ' + s2 + ' 支。有多少人？', a: String(n), method: '(大盈−小盈)÷(两次每人分的差) = (' + s1 + '−' + s2 + ')÷(' + a2 + '−' + a1 + ') = ' + n };
+      return { q: '分铅笔：每人分 ' + a1 + ' 支，多 ' + s1 + ' 支；每人分 ' + a2 + ' 支，多 ' + s2 + ' 支。一共有多少支铅笔？', a: String(n * a1 + s1) };
+    }
+    var b1 = ri(2, 6), b2 = b1 + ri(1, 3);
+    var extra = n * (b2 - b1);
+    var dh = ri(1, extra - 1);
+    var surplus = extra - dh;
+    if (Math.random() < 0.5) return { q: '分糖果：每人分 ' + b1 + ' 个，多 ' + surplus + ' 个；每人分 ' + b2 + ' 个，少 ' + dh + ' 个。有多少人？', a: String(n), method: '(盈+亏)÷(两次每人分的差) = (' + surplus + '+' + dh + ')÷(' + b2 + '−' + b1 + ') = ' + n };
+    return { q: '分糖果：每人分 ' + b1 + ' 个，多 ' + surplus + ' 个；每人分 ' + b2 + ' 个，少 ' + dh + ' 个。一共有多少个糖果？', a: String(n * b1 + surplus) };
+  },
+  travel: function (lv) {
+    if (lv === 3) {
+      var still = ri(10, 30), cur = ri(2, 8);
+      var down = still + cur, up = still - cur;
+      var t = pick([1, 2, 3]);
+      if (t === 1) return { q: '船在静水中的速度是每小时 ' + still + ' 千米，水流速度是每小时 ' + cur + ' 千米，顺水速度是多少？', a: String(down) };
+      if (t === 2) return { q: '船在静水中的速度是每小时 ' + still + ' 千米，水流速度是每小时 ' + cur + ' 千米，逆水速度是多少？', a: String(up) };
+      return { q: '一艘船顺水速度是每小时 ' + down + ' 千米，逆水速度是每小时 ' + up + ' 千米，水流速度是多少？', a: String(cur) };
+    }
+    if (lv === 2) {
+      var v1 = ri(5, 12) * 10, v2 = ri(3, 4) * 10, tt = ri(2, 6);
+      var dist = (v1 - v2) * tt;
+      if (Math.random() < 0.5) return { q: '甲车每小时行 ' + v1 + ' 千米，乙车每小时行 ' + v2 + ' 千米。甲车在乙车后面 ' + dist + ' 千米处，同时同向出发，几小时后追上？', a: String(tt) };
+      return { q: '甲车每小时行 ' + v1 + ' 千米，乙车每小时行 ' + v2 + ' 千米。甲车在乙车后面，同时同向出发，' + tt + ' 小时后追上，原来相距多少千米？', a: String(dist) };
+    }
+    var s1 = ri(3, 9) * 10, s2 = ri(3, 9) * 10, time = ri(2, 5);
+    var road = (s1 + s2) * time;
+    if (Math.random() < 0.5) return { q: '甲车每小时行 ' + s1 + ' 千米，乙车每小时行 ' + s2 + ' 千米，两车同时从两地相向而行，' + time + ' 小时后相遇，两地相距多少千米？', a: String(road) };
+    return { q: '甲车每小时行 ' + s1 + ' 千米，乙车每小时行 ' + s2 + ' 千米，两车同时从相距 ' + road + ' 千米的两地相向而行，几小时后相遇？', a: String(time) };
   }
 };
 

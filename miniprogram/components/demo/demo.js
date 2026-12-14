@@ -1,5 +1,6 @@
 // 公式图解组件：根据 spec.type 渲染不同可视化
-// 支持：add/sub/tenframe/bar/coins/clock/array/share/slices/columns/balance/area/layers/fracgrid/ratio/circle/grid100/cylcone/meet
+// 支持：add/sub/tenframe/bar/coins/clock/array/share/slices/columns/balance/area/layers/fracgrid/ratio/circle/ring/triAngle/grid100/cylcone/meet
+// 新增：convert/months/timeline/triad/law/polyarea/box/fracclass/recip/trees/segment/profitloss/travel/order/cylinder/rule/mul2
 function seq(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 function gradStyle(n, d) { // 分数圆盘：n 份上色
   var seg = 360 / d, stops = [];
@@ -135,9 +136,11 @@ Component({
         }
         case 'columns':
           d.rows = this.alignCols(s.a, s.b);
+          d.note = s.note || '小数点对齐 = 数位对齐';
           break;
         case 'balance':
           d.left = s.left; d.right = s.right;
+          d.note = s.note || '天平两边同时减去同一个数，仍然平衡';
           break;
         case 'area': {
           var w = s.w, h = s.h;
@@ -178,6 +181,8 @@ Component({
           break;
         case 'circle':
           d.size = 160; d.r = s.r;
+          d.area = !!s.area;
+          if (d.area) d.areaVal = Math.round(3.14 * s.r * s.r * 100) / 100;
           break;
         case 'grid100': {
           d.cells = [];
@@ -253,6 +258,8 @@ Component({
           var N = ddigs.length;
           var dnames = ['个', '十', '百', '千'];
           d.divisor = divisor;
+          d.head = [];
+          for (i = 0; i < N; i++) d.head.push({ ch: dnames[N - 1 - i] });
           d.digits = [];
           for (i = 0; i < N; i++) d.digits.push({ ch: ddigs[i] });
           var qRow = [], drows = [], dsteps = [];
@@ -318,13 +325,6 @@ Component({
             var digs = String(VA).split('').map(Number);
             var single = VB, len = digs.length;
             var names = ['个', '十', '百', '千'];
-            d.head = [];
-            for (i = 0; i < len; i++) d.head.push({ ch: names[len - 1 - i] });
-            d.aRow = [];
-            for (i = 0; i < len; i++) d.aRow.push({ ch: digs[i] });
-            d.bRow = [];
-            for (i = 0; i < len - 1; i++) d.bRow.push({ ch: '' });
-            d.bRow.push({ ch: single });
             // 从个位起逐位算
             var carry = 0, resD = [], notes = [], carryInto = [];
             for (i = len - 1; i >= 0; i--) {
@@ -335,11 +335,24 @@ Component({
               carry = Math.floor(prod / 10);
             }
             if (carry > 0) resD.unshift(carry); // 最高位再进位
+            // 结果可能比原数多一位，所有行统一按结果位数左补空，保证列对齐
+            var cols = resD.length;
+            function padLeft(arr, n) { while (arr.length < n) arr.unshift({ ch: '' }); return arr; }
+            d.head = [];
+            for (i = 0; i < cols; i++) d.head.push({ ch: names[cols - 1 - i] });
+            d.aRow = [];
+            for (i = 0; i < len; i++) d.aRow.push({ ch: digs[i] });
+            padLeft(d.aRow, cols);
+            d.bRow = [];
+            for (i = 0; i < len - 1; i++) d.bRow.push({ ch: '' });
+            d.bRow.push({ ch: single });
+            padLeft(d.bRow, cols);
+            d.bRow = d.bRow.slice(1); // 与运算符共用第一列，避免整行右移一格
             d.carryRow = [];
             for (i = 0; i < len; i++) d.carryRow.push({ ch: carryInto[i] > 0 ? String(carryInto[i]) : '' });
+            padLeft(d.carryRow, cols);
             d.resRow = [];
             for (i = 0; i < resD.length; i++) d.resRow.push({ ch: resD[i] });
-            while (d.resRow.length < len) d.resRow.unshift({ ch: '' });
             d.steps = notes;
             d.ans = VA + ' × ' + single + ' = ' + (VA * single);
             break;
@@ -373,6 +386,251 @@ Component({
           }
           break;
         }
+        case 'triAngle': {
+          d.a = s.a; d.b = s.b; d.c = s.c; d.sum = s.a + s.b + s.c;
+          d.note = s.note || '把三个内角拼在一起，正好是一条直线，所以内角和是 180°';
+          // 按真实角度计算形状：底边两个角为 b、c，顶点角为 a
+          var tb = Math.tan(s.b * Math.PI / 180);
+          var tc = Math.tan(s.c * Math.PI / 180);
+          var tW = 300;
+          var tH = tW * tb * tc / (tb + tc);
+          d.W = tW;
+          d.H = Math.round(tH);
+          d.apex = Math.round(tW * tc / (tb + tc) / tW * 1000) / 10;
+          d.poly = 'polygon(' + d.apex + '% 0, 100% 100%, 0 100%)';
+          d.segs = [
+            { v: s.a, cls: 'as-a' },
+            { v: s.b, cls: 'as-b' },
+            { v: s.c, cls: 'as-c' }
+          ];
+          break;
+        }
+        case 'ring':
+          d.R = s.R; d.r = s.r;
+          d.outer = 180;
+          d.inner = Math.round(180 * s.r / s.R);
+          d.area = Math.round(3.14 * (s.R * s.R - s.r * s.r) * 100) / 100;
+          break;
+        case 'convert': {
+          d.steps = s.steps || [];
+          d.note = s.note || '';
+          break;
+        }
+        case 'months': {
+          var bm = [1, 3, 5, 7, 8, 10, 12];
+          d.leap = !!s.leap;
+          d.months = [];
+          for (i = 1; i <= 12; i++) {
+            var mdays = i === 2 ? (d.leap ? 29 : 28) : (bm.indexOf(i) >= 0 ? 31 : 30);
+            d.months.push({ m: i, days: mdays, big: bm.indexOf(i) >= 0, feb: i === 2 });
+          }
+          d.total = d.leap ? 366 : 365;
+          d.note = s.note || '';
+          d.capText = '大月 31 天（红）：1、3、5、7、8、10、12 月；小月 30 天：4、6、9、11 月；2 月 ' + (d.leap ? 29 : 28) + ' 天';
+          break;
+        }
+        case 'timeline': {
+          d.start = s.start; d.end = s.end; d.dur = s.dur; d.note = s.note || '';
+          break;
+        }
+        case 'triad': {
+          d.left = s.left; d.right = s.right; d.result = s.result;
+          d.lv = s.lv; d.rv = s.rv; d.resv = s.resv;
+          d.op = s.op || '×'; d.main = s.main; d.inv1 = s.inv1; d.inv2 = s.inv2;
+          break;
+        }
+        case 'law': {
+          d.kind = s.kind; d.a = s.a; d.b = s.b; d.c = s.c || 0; d.op = s.op || '+';
+          if (s.kind === 'distribute') {
+            // 面积模型：整块长方形 (a + b) × c，按 a : b 竖着切成两块
+            // 长和宽用同一个比例尺，保证每小格都是 1 个面积单位
+            var dsum = s.a + s.b;
+            var dscale = dsum > 0 && s.c > 0 ? Math.min(500 / dsum, 280 / s.c) : 40;
+            d.unit = Math.round(dscale * 10) / 10;
+            d.dW = Math.round(dsum * dscale);
+            d.dH = Math.round(s.c * dscale);
+            d.wa = Math.round(s.a * dscale);
+            d.wb = d.dW - d.wa;
+            d.areaA = s.a * s.c; d.areaB = s.b * s.c;
+            d.total = dsum * s.c;
+            d.formula = '(' + s.a + ' + ' + s.b + ') × ' + s.c + ' = ' + s.a + ' × ' + s.c + ' + ' + s.b + ' × ' + s.c + ' = ' + d.total;
+          } else if (s.kind === 'assoc') {
+            d.formula = '(' + s.a + ' ' + d.op + ' ' + s.b + ') ' + d.op + ' ' + s.c + ' = ' + s.a + ' ' + d.op + ' (' + s.b + ' ' + d.op + ' ' + s.c + ')';
+          } else {
+            d.formula = s.a + ' ' + d.op + ' ' + s.b + ' = ' + s.b + ' ' + d.op + ' ' + s.a;
+          }
+          break;
+        }
+        case 'polyarea': {
+          d.shape = s.shape; d.b = s.b; d.h = s.h; d.b2 = s.b2 || 0;
+          var psc = Math.min(26, Math.floor(210 / Math.max(s.b, s.h)));
+          if (psc < 8) psc = 8;
+          d.W = s.b * psc; d.H = s.h * psc;
+          if (s.shape === 'tri') d.area = s.b * s.h / 2;
+          else if (s.shape === 'trap') d.area = (s.b + s.b2) * s.h / 2;
+          else d.area = s.b * s.h;
+          d.formula = s.formula; d.note = s.note || '';
+          break;
+        }
+        case 'box': {
+          d.a = s.a; d.b = s.b; d.h = s.h;
+          d.S = 2 * (s.a * s.b + s.a * s.h + s.b * s.h);
+          d.V = s.a * s.b * s.h;
+          d.faces = [
+            { n: '上/下', w: s.a, h: s.b, s: s.a * s.b },
+            { n: '前/后', w: s.a, h: s.h, s: s.a * s.h },
+            { n: '左/右', w: s.b, h: s.h, s: s.b * s.h }
+          ];
+          d.note = s.note || '';
+          break;
+        }
+        case 'fracclass': {
+          d.mode = s.mode; d.note = s.note || '';
+          function fcBar(n, dd) {
+            var cells = [];
+            for (var k = 0; k < dd; k++) cells.push(k < n);
+            return { n: n, dd: dd, cells: cells };
+          }
+          if (s.mode === 'types') {
+            d.items = [
+              { lab: '真分数 3/4', note: '分子 < 分母，小于 1', segs: [fcBar(3, 4)] },
+              { lab: '假分数 5/4', note: '分子 ≥ 分母，大于或等于 1', segs: [fcBar(4, 4), fcBar(1, 4)] },
+              { lab: '带分数 1又1/4', note: '1 个整 + 1/4', segs: [fcBar(4, 4), fcBar(1, 4)] }
+            ];
+          } else if (s.mode === 'equivalent') {
+            d.rows = [fcBar(s.a, s.b), fcBar(s.a * s.k, s.b * s.k)];
+            d.labs = [s.a + '/' + s.b, (s.a * s.k) + '/' + (s.b * s.k)];
+          } else if (s.mode === 'compare') {
+            d.rows = [fcBar(s.a, s.b), fcBar(s.c, s.d)];
+            d.labs = [s.a + '/' + s.b, s.c + '/' + s.d];
+          } else if (s.mode === 'simplify') {
+            d.rows = [fcBar(s.n, s.d), fcBar(s.n / s.g, s.d / s.g)];
+            d.labs = [s.n + '/' + s.d, (s.n / s.g) + '/' + (s.d / s.g)];
+          }
+          break;
+        }
+        case 'recip': {
+          d.a = s.a; d.b = s.b; d.c = s.c; d.d = s.d; d.result = s.result || '';
+          break;
+        }
+        case 'trees': {
+          d.mode = s.mode; d.len = s.len; d.gap = s.gap;
+          var tn = Math.round(s.len / s.gap);
+          d.gaps = tn;
+          if (s.mode === 'both') d.count = tn + 1;
+          else if (s.mode === 'none') d.count = tn - 1;
+          else d.count = tn;
+          d.closed = s.mode === 'closed';
+          var ttotal = d.closed ? tn : tn + 1;
+          d.truncated = ttotal > 14;
+          d.slots = [];
+          for (i = 0; i < Math.min(ttotal, 14); i++) {
+            var planted;
+            if (s.mode === 'both' || s.mode === 'closed') planted = true;
+            else if (s.mode === 'one') planted = i < tn;
+            else planted = i > 0 && i < tn;
+            d.slots.push({ planted: planted });
+          }
+          d.formula = s.formula; d.note = s.note || '';
+          d.capText = s.len + ' 米，每 ' + s.gap + ' 米一棵，共 ' + d.gaps + ' 个间隔' + (d.closed ? '（首尾相接）' : '') + (d.truncated ? '（只画出一部分）' : '');
+          break;
+        }
+        case 'segment': {
+          d.mode = s.mode; d.small = s.small; d.big = s.big; d.k = s.k;
+          var smx = Math.max(s.small, s.big);
+          d.wSmall = Math.round(1000 * s.small / smx) / 10; // 保留一位小数，和份数对齐
+          d.wBig = 100;
+          d.bigParts = [];
+          d.showDiff = s.mode !== 'sumratio';
+          if (s.mode === 'sumdiff') {
+            d.sum = s.sum; d.diff = s.diff;
+            d.bigParts = [
+              { u: s.small, lab: String(s.small), cls: 'sp-same', div: false },
+              { u: s.diff, lab: '', cls: 'sp-diff', div: true }
+            ];
+            d.diffFrom = Math.round(1000 * s.small / s.big) / 10;
+            d.diffW = Math.round((100 - d.diffFrom) * 10) / 10;
+            d.formula = '大数 = (' + s.sum + ' + ' + s.diff + ') ÷ 2 = ' + s.big + '，小数 = (' + s.sum + ' − ' + s.diff + ') ÷ 2 = ' + s.small;
+          } else if (s.mode === 'sumratio') {
+            d.sum = s.small + s.big;
+            for (i = 0; i < s.k; i++) {
+              d.bigParts.push({ u: 1, lab: s.k <= 5 ? String(s.small) : '', cls: i === 0 ? 'sp-same' : 'sp-more', div: i > 0 });
+            }
+            d.formula = '小数 = ' + d.sum + ' ÷ (' + s.k + ' + 1) = ' + s.small + '，大数 = ' + s.small + ' × ' + s.k + ' = ' + s.big;
+          } else {
+            d.diff = s.big - s.small;
+            for (i = 0; i < s.k; i++) {
+              d.bigParts.push({ u: 1, lab: s.k <= 5 ? String(s.small) : '', cls: i === 0 ? 'sp-same' : 'sp-diff', div: i > 0 });
+            }
+            d.diffFrom = Math.round(1000 / s.k) / 10;
+            d.diffW = Math.round((100 - d.diffFrom) * 10) / 10;
+            d.formula = '小数 = ' + d.diff + ' ÷ (' + s.k + ' − 1) = ' + s.small + '，大数 = ' + s.small + ' × ' + s.k + ' = ' + s.big;
+          }
+          if (s.mode === 'sumratio') d.capText = '大数是小数的 ' + s.k + ' 倍';
+          else if (s.mode === 'diffratio') d.capText = '大数比小数多 ' + (s.k - 1) + ' 倍，差是 ' + (s.big - s.small);
+          else d.capText = '和 ' + s.sum + '，差 ' + s.diff + '，大数比小数多 ' + s.diff;
+          break;
+        }
+        case 'profitloss': {
+          d.rows = s.rows; d.people = s.people; d.total = s.total; d.formula = s.formula;
+          break;
+        }
+        case 'travel': {
+          d.mode = s.mode;
+          if (s.mode === 'chase') { d.v1 = s.v1; d.v2 = s.v2; d.gap = s.gap; d.time = s.time; }
+          else { d.still = s.still; d.cur = s.cur; d.down = s.down; d.up = s.up; }
+          d.formula = s.formula;
+          break;
+        }
+        case 'order': {
+          d.left = s.left; d.op1 = s.op1; d.mid = s.mid; d.op2 = s.op2; d.right = s.right;
+          d.first = s.first; d.firstVal = s.firstVal; d.total = s.total; d.note = s.note || '';
+          break;
+        }
+        case 'cylinder': {
+          d.mode = s.mode; d.r = s.r; d.h = s.h;
+          d.circ = Math.round(2 * 3.14 * s.r * 100) / 100;
+          d.base = Math.round(3.14 * s.r * s.r * 100) / 100;
+          d.lateral = Math.round(2 * 3.14 * s.r * s.h * 100) / 100;
+          d.surface = Math.round((2 * 3.14 * s.r * s.h + 2 * 3.14 * s.r * s.r) * 100) / 100;
+          d.volume = Math.round(3.14 * s.r * s.r * s.h * 100) / 100;
+          d.formula = s.formula; d.note = s.note || '';
+          break;
+        }
+        case 'rule': {
+          d.title = s.title; d.points = s.points || []; d.example = s.example; d.exampleLabel = s.exampleLabel || '例子';
+          break;
+        }
+        case 'mul2': {
+          var MA = s.a, MB = s.b;
+          var mu = MB % 10, mt = Math.floor(MB / 10);
+          var mp1 = MA * mu, mp2 = MA * mt, mtot = MA * MB;
+          var mcols = String(mtot).length;
+          var mnames = ['个', '十', '百', '千', '万'];
+          function mpad(str, shift) {
+            var arr = [], ds = String(str).split('');
+            for (var x = 0; x < mcols; x++) arr.push({ ch: '' });
+            for (x = 0; x < ds.length; x++) {
+              var pos = mcols - 1 - shift - (ds.length - 1 - x);
+              if (pos >= 0 && pos < mcols) arr[pos] = { ch: ds[x] };
+            }
+            return arr;
+          }
+          d.head = [];
+          for (i = 0; i < mcols; i++) d.head.push({ ch: mnames[mcols - 1 - i] });
+          d.aRow = mpad(MA, 0);
+          d.bRow = mpad(MB, 0).slice(1);
+          d.p1Row = mpad(mp1, 0);
+          d.p2Row = mpad(mp2, 1);
+          d.resRow = mpad(mtot, 0);
+          d.steps = [
+            '第 1 层：' + MA + ' × ' + mu + '（个位）= ' + mp1,
+            '第 2 层：' + MA + ' × ' + mt + '（十位）= ' + mp2 + '，末位与十位对齐',
+            '两层积相加：' + mp1 + ' + ' + (mp2 * 10) + ' = ' + mtot
+          ];
+          d.ans = MA + ' × ' + MB + ' = ' + mtot;
+          break;
+        }
         case 'cylcone':
           break;
         case 'meet':
@@ -394,9 +652,11 @@ Component({
         var pad = maxI - p.ip.length;
         for (var i = 0; i < pad; i++) cells.push({ ch: '', pt: false });
         for (i = 0; i < p.ip.length; i++) cells.push({ ch: p.ip[i], pt: false });
-        cells.push({ ch: '.', pt: true });
-        for (i = 0; i < maxF; i++) {
-          cells.push({ ch: i < p.fp.length ? p.fp[i] : '', pt: false });
+        if (maxF > 0) {
+          cells.push({ ch: '.', pt: true });
+          for (i = 0; i < maxF; i++) {
+            cells.push({ ch: i < p.fp.length ? p.fp[i] : '', pt: false });
+          }
         }
         return cells;
       }

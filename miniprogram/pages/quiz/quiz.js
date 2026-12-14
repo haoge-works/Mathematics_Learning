@@ -36,7 +36,8 @@ Page({
     correct: 0,
     finished: false,
     passedBefore: false,
-    passedNow: false
+    passedNow: false,
+    lockOn: store.LOCK_ENABLED
   },
 
   onLoad: function (opt) {
